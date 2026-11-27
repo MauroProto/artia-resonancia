@@ -1,0 +1,27 @@
+/Material de la materia/
+[Mm]aterial de la materia/
+[Mm]aterias/
+
+.DS_Store
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+.runtime/
+artifacts/
+data/
+datos/
+models/
+*.dcm
+*.dicom
+*.pt
+*.pth
+*.npz
+*.npy
+*.zip
+*.pdf
+*.mp4

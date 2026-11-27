@@ -1,0 +1,9 @@
+**
+!requirements/
+requirements/**
+!requirements/api.txt
+!rsna_service/
+rsna_service/**
+!rsna_service/*.py
+**/[Mm]aterial de la materia/
+**/[Mm]aterias/

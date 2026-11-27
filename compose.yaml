@@ -1,0 +1,40 @@
+name: artia-resonancia
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecutá python3 scripts/configure.py}
+      RSNA_DB_PASSWORD: ${RSNA_DB_PASSWORD:?Ejecutá python3 scripts/configure.py}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./sql/init.sh:/docker-entrypoint-initdb.d/10-artia.sh:ro
+      - ./sql/001_schema.sql:/schema/001_schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "rsna"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    environment:
+      RSNA_DATABASE_URL: postgresql://rsna_app:${RSNA_DB_PASSWORD}@db:5432/rsna
+    volumes:
+      - artifacts:/state
+    ports:
+      - "127.0.0.1:${RSNA_PORT:-8086}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
+
+volumes:
+  postgres:
+  artifacts:

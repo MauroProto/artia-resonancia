@@ -1,0 +1,61 @@
+from contextlib import contextmanager
+from uuid import UUID, uuid4
+
+import psycopg
+from psycopg.rows import dict_row
+
+
+class StudyStore:
+    def __init__(self, dsn: str):
+        self.dsn = dsn
+
+    def connect(self):
+        return psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=3)
+
+    def ready(self):
+        with self.connect() as conn:
+            conn.execute("SELECT id FROM app.studies LIMIT 1")
+
+    @contextmanager
+    def register(self, digest: str, size: int):
+        """El alta se confirma cuando el llamador termina de guardar el ZIP."""
+        with self.connect() as conn:
+            row = conn.execute(
+                """INSERT INTO app.studies (id, raw_sha256, raw_bytes)
+                   VALUES (%s, %s, %s) ON CONFLICT (raw_sha256) DO NOTHING
+                   RETURNING id, raw_sha256, raw_bytes, stage, attempt, created_at""",
+                (uuid4(), digest, size),
+            ).fetchone()
+            created = row is not None
+            if created:
+                conn.execute(
+                    "INSERT INTO app.study_events (study_id, attempt, stage) VALUES (%s, %s, %s)",
+                    (row["id"], row["attempt"], row["stage"]),
+                )
+            else:
+                row = conn.execute(
+                    """SELECT id, raw_sha256, raw_bytes, stage, attempt, created_at
+                       FROM app.studies WHERE raw_sha256 = %s""", (digest,)
+                ).fetchone()
+            yield row, created
+
+    def get(self, study_id: UUID):
+        with self.connect() as conn:
+            conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            row = conn.execute(
+                """SELECT id, raw_sha256, raw_bytes, stage, attempt, created_at
+                   FROM app.studies WHERE id = %s""", (study_id,)
+            ).fetchone()
+            if row is not None:
+                row["events"] = conn.execute(
+                    """SELECT attempt, stage, event_at FROM app.study_events
+                       WHERE study_id = %s ORDER BY id""", (study_id,)
+                ).fetchall()
+            return row
+
+    def latest(self):
+        with self.connect() as conn:
+            return conn.execute(
+                """SELECT id, stage, attempt, created_at FROM app.studies
+                   ORDER BY created_at DESC, id LIMIT 15"""
+            ).fetchall()

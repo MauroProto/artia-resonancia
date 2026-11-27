@@ -1,0 +1,38 @@
+# Artia Resonancia
+
+Trabajo integrador de Ingeniería de Software y de Datos (MIA203), Universidad de San Andrés. Somos Mauro, Germán y Gonzalo.
+
+Artia se propone recibir una resonancia de rodilla y devolver 12 puntajes que un profesional pueda contrastar con su lectura de un estudio retrospectivo. Empezamos por la recepción del archivo, a partir del [proyecto de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2).
+
+## Levantar la base local
+
+Necesitás Docker con Compose y Python 3. Desde la raíz del repositorio, levantá los dos servicios con estos comandos.
+
+```sh
+python3 scripts/configure.py
+docker compose up -d --build --wait
+curl -fsS http://127.0.0.1:8086/api/health
+```
+
+La respuesta esperada es `{"status":"ready"}`. El primer comando genera las claves de PostgreSQL en `.env` y conserva las existentes en los siguientes arranques. La API escucha en el puerto local 8086. [Abrir la API interactiva](http://127.0.0.1:8086/docs).
+
+## Probar una carga
+
+En la API interactiva, abrí `POST /api/studies`, elegí **Try it out**, seleccioná un ZIP y ejecutá la carga. Si preferís la terminal, reemplazá la ruta del ejemplo por la de tu archivo.
+
+```sh
+curl -i -H 'Content-Type: application/zip' \
+  --data-binary '@/ruta/al/estudio.zip' http://127.0.0.1:8086/api/studies
+```
+
+1. La primera respuesta trae `202`, un identificador y la dirección de consulta en la cabecera `Location`.
+2. Consultá esa dirección con `GET /api/studies/{id}`. Vas a ver el tamaño, la huella SHA-256 y el evento `queued` con su fecha.
+3. Volvé a enviar exactamente el mismo archivo. La API responde `200` con el mismo identificador y `duplicate: true`. La comparación usa los bytes del ZIP. Si volvés a comprimir el estudio, la huella puede cambiar.
+
+La base acepta hasta 800 MiB por carga y comprueba el formato del contenedor ZIP. Por ahora el estudio queda en `queued`. La validación de los cortes DICOM, la inferencia, la pantalla de informes y las exportaciones quedan para las próximas etapas. Para probar la recepción alcanza con un ZIP de prueba. La demo final requerirá un estudio real con acceso autorizado y los pesos del modelo.
+
+## Qué se guarda
+
+PostgreSQL guarda una fila por ZIP en `app.studies` y el evento de recepción en `app.study_events`. El archivo original queda en el volumen local `artifacts`, bajo `bronze/<id>.zip`. El código de la API está en `rsna_service/` y las tablas están en `sql/001_schema.sql`. [Decisión sobre el almacenamiento](docs/adr/001-almacenamiento.md).
+
+Para detener el servicio y conservar los datos, usá `docker compose stop`. Para volver a levantarlo, usá `docker compose up -d --wait`.

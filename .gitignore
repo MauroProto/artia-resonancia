@@ -15,7 +15,7 @@ __pycache__/
 artifacts/
 data/
 datos/
-models/
+/models/
 *.dcm
 *.dicom
 *.pt

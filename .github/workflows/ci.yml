@@ -1,0 +1,41 @@
+name: Pruebas de Artia
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  recepcion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      RSNA_PORT: "8088"
+      COMPOSE_PROJECT_NAME: artia-pruebas
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements/dev.txt
+      - name: Revisar el código
+        run: |
+          python -m pip install -r requirements/dev.txt
+          ruff check rsna_service scripts tests
+      - name: Levantar la API y PostgreSQL
+        run: |
+          python scripts/configure.py
+          docker compose up -d --build --wait
+      - name: Probar la recepción por HTTP
+        run: python -m pytest -q
+      - name: Verificar que los estudios sobreviven a un reinicio
+        run: |
+          curl -fsS http://127.0.0.1:8088/api/studies > "$RUNNER_TEMP/estudios.json"
+          docker compose down
+          docker compose up -d --wait
+          curl -fsS http://127.0.0.1:8088/api/studies | cmp - "$RUNNER_TEMP/estudios.json"

@@ -36,3 +36,18 @@ La base acepta hasta 800 MiB por carga y comprueba el formato del contenedor ZIP
 PostgreSQL guarda una fila por ZIP en `app.studies` y el evento de recepción en `app.study_events`. El archivo original queda en el volumen local `artifacts`, bajo `bronze/<id>.zip`. El código de la API está en `rsna_service/` y las tablas están en `sql/001_schema.sql`. [Decisión sobre el almacenamiento](docs/adr/001-almacenamiento.md).
 
 Para detener el servicio y conservar los datos, usá `docker compose stop`. Para volver a levantarlo, usá `docker compose up -d --wait`.
+
+## Correr las pruebas
+
+Las pruebas envían ZIP con texto generado para comprobar la recepción por HTTP. Usan su propia base y sus propios volúmenes en el puerto 8088. Con Python 3.11 y Docker Compose, ejecutá estos comandos desde el repositorio.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements/dev.txt
+python3 scripts/configure.py
+RSNA_PORT=8088 docker compose -p artia-pruebas up -d --build --wait
+.venv/bin/python -m pytest -q
+RSNA_PORT=8088 docker compose -p artia-pruebas down
+```
+
+GitHub Actions también prueba las cargas simultáneas y verifica que se conserve el historial al recrear los contenedores.

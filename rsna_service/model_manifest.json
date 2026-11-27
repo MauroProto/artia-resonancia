@@ -1,0 +1,9 @@
+{
+  "experiment": "train004-resnet34-amp",
+  "backbone": "resnet34.a1_in1k",
+  "checkpoint_sha256": "248fa6d63262118d4d9552f10530a1f3f6a2e46e92e41ba5e79d38639184e2ea",
+  "checkpoint_bytes": 86906533,
+  "resolution": 224,
+  "eval_per_slot": 6,
+  "normalization": "imagenet"
+}

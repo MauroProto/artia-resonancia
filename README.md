@@ -37,6 +37,14 @@ PostgreSQL guarda una fila por ZIP en `app.studies` y el evento de recepción en
 
 Para detener el servicio y conservar los datos, usá `docker compose stop`. Para volver a levantarlo, usá `docker compose up -d --wait`.
 
+## Identificar los pesos de Train004
+
+Germán registró el tamaño y la huella del modelo en el [manifiesto](rsna_service/model_manifest.json). Si tenés una copia autorizada de `best.pt`, podés comprobarla con Python 3.11 o superior. El comando sólo lee los bytes. Cuando coinciden, imprime el nombre del experimento y el SHA-256.
+
+```sh
+python3 -m rsna_service.verificar_modelo /ruta/best.pt
+```
+
 ## Correr las pruebas
 
 Las pruebas envían ZIP con texto generado para comprobar la recepción por HTTP. Usan su propia base y sus propios volúmenes en el puerto 8088. Con Python 3.11 y Docker Compose, ejecutá estos comandos desde el repositorio.

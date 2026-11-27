@@ -2,6 +2,7 @@
 !requirements/
 requirements/**
 !requirements/api.txt
+!requirements/dicom.txt
 !rsna_service/
 rsna_service/**
 !rsna_service/*.py

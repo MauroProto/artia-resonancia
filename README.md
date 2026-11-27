@@ -4,6 +4,8 @@ Trabajo integrador de Ingeniería de Software y de Datos (MIA203), Universidad d
 
 Artia se propone recibir una resonancia de rodilla y devolver 12 puntajes que un profesional pueda contrastar con su lectura de un estudio retrospectivo. Empezamos por la recepción del archivo, a partir del [proyecto de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2).
 
+El equipo propone estos [requisitos y pasos para llegar a la demo](docs/prd.md).
+
 ## Levantar la base local
 
 Necesitás Docker con Compose y Python 3. Desde la raíz del repositorio, levantá los dos servicios con estos comandos.

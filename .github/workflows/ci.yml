@@ -10,6 +10,46 @@ permissions:
   contents: read
 
 jobs:
+  entrega:
+    name: Desplegar y comprobar el paquete local
+    needs: recepcion
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      RSNA_PORT: "8089"
+      COMPOSE_PROJECT_NAME: artia-entrega
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Empaquetar la revisión que pasó las pruebas
+        run: python scripts/empaquetar_version.py "$RUNNER_TEMP/entrega"
+      - name: Desplegar desde el archivo y probar una carga
+        run: |
+          cd "$RUNNER_TEMP/entrega"
+          sha256sum --check SHA256SUMS
+          test "$(cat COMMIT)" = "$GITHUB_SHA"
+          mkdir "$RUNNER_TEMP/despliegue"
+          tar -xzf artia-local.tar.gz -C "$RUNNER_TEMP/despliegue"
+          cd "$RUNNER_TEMP/despliegue/artia"
+          python scripts/configure.py
+          docker compose up -d --build --wait
+          curl -fsS http://127.0.0.1:8089/api/health | jq -e '.status == "ready"'
+          printf 'Prueba de recepción\n' > "$RUNNER_TEMP/carga.txt"
+          python -m zipfile -c "$RUNNER_TEMP/carga.zip" "$RUNNER_TEMP/carga.txt"
+          id=$(curl -fsS -H 'Content-Type: application/zip' --data-binary "@$RUNNER_TEMP/carga.zip" \
+            http://127.0.0.1:8089/api/studies | jq -er 'select(.duplicate == false) | .id')
+          curl -fsS "http://127.0.0.1:8089/api/studies/$id" | jq -e --arg id "$id" '.id == $id'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: artia-local-${{ github.sha }}
+          path: ${{ runner.temp }}/entrega
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+
   recepcion:
     runs-on: ubuntu-latest
     timeout-minutes: 12

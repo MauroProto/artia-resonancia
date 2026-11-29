@@ -16,6 +16,20 @@ curl -fsS http://127.0.0.1:8086/api/health
 
 La respuesta esperada es `{"status":"ready"}`. El primer comando genera las claves de PostgreSQL en `.env` y conserva las existentes en los siguientes arranques. La API escucha en el puerto local 8086. [Abrir la API interactiva](http://127.0.0.1:8086/docs).
 
+### Levantar una versión probada
+
+En la ejecución de GitHub Actions descargá el artefacto `artia-local-…` y descomprimí el ZIP. Desde esa carpeta verificá la suma y extraé el paquete.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+tar -xzf artia-local.tar.gz
+cd artia
+python3 scripts/configure.py
+docker compose up -d --build --wait
+```
+
+El archivo `COMMIT` identifica la versión. Cada PR genera un paquete de prueba y cada integración en `main` genera uno de la rama principal. [Decisión sobre la entrega local](docs/adr/003-entrega-local.md).
+
 ## Probar una carga
 
 En la API interactiva, abrí `POST /api/studies`, elegí **Try it out**, seleccioná un ZIP y ejecutá la carga. Si preferís la terminal, reemplazá la ruta del ejemplo por la de tu archivo.

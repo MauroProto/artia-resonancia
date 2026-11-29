@@ -4,7 +4,9 @@ from uuid import UUID, uuid4
 import psycopg
 from psycopg.rows import dict_row
 
-from .domain import StateConflict
+
+class RetryNotAllowed(RuntimeError):
+    """El estudio existe, pero su estado actual impide reintentarlo."""
 
 
 class StudyStore:
@@ -68,7 +70,7 @@ class StudyStore:
             ).fetchone()
             if row is None:
                 if conn.execute("SELECT 1 FROM app.studies WHERE id = %s", (study_id,)).fetchone():
-                    raise StateConflict
+                    raise RetryNotAllowed
                 return None
             self.log_event(conn, study_id, row["attempt"], row["stage"])
             return row

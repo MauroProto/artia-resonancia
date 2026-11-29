@@ -32,6 +32,21 @@ services:
       db:
         condition: service_healthy
 
+  procesador:
+    build:
+      context: .
+      target: validar
+    entrypoint: ["python", "-m", "rsna_service.procesar"]
+    command: []
+    restart: on-failure
+    environment:
+      RSNA_DATABASE_URL: postgresql://rsna_app:${RSNA_DB_PASSWORD}@db:5432/rsna
+    volumes:
+      - artifacts:/state:ro
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+
   api:
     build:
       context: .
@@ -50,21 +65,6 @@ services:
       interval: 3s
       timeout: 4s
       retries: 15
-
-  procesador:
-    build:
-      context: .
-      target: validar
-    entrypoint: ["python", "-m", "rsna_service.procesar"]
-    command: []
-    restart: on-failure
-    environment:
-      RSNA_DATABASE_URL: postgresql://rsna_app:${RSNA_DB_PASSWORD}@db:5432/rsna
-    volumes:
-      - artifacts:/state:ro
-    depends_on:
-      migrar:
-        condition: service_completed_successfully
 
   validar:
     profiles: ["herramientas"]

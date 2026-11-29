@@ -26,7 +26,7 @@ curl -i -H 'Content-Type: application/zip' \
 ```
 
 1. La primera respuesta trae `202`, un identificador y la dirección de consulta en la cabecera `Location`.
-2. Consultá esa dirección con `GET /api/studies/{id}`. El historial empieza en `queued`. El procesador comprueba el SHA-256 y los encabezados DICOM, y guarda el resultado en la misma consulta.
+2. Consultá esa dirección con `GET /api/studies/{id}`. El historial empieza en `queued`. El procesador comprueba el SHA-256 y los encabezados DICOM. Deja el estudio en `validated` con el resumen de calidad, en `rejected` con el motivo de rechazo o en `failed` si hubo una falla técnica. Después de corregir esa falla, `POST /api/studies/{id}/retry` abre un nuevo intento. [Decisión sobre la cola y los reintentos](docs/adr/002-validacion.md).
 3. Volvé a enviar exactamente el mismo archivo. La API responde `200` con el mismo identificador y `duplicate: true`. La comparación usa los bytes del ZIP. Si volvés a comprimir el estudio, la huella puede cambiar.
 
 La base acepta hasta 800 MiB por carga y comprueba el formato del contenedor ZIP. Para probar la recepción alcanza con un ZIP de prueba.
@@ -39,7 +39,7 @@ Reemplazá `UUID` por el identificador que devolvió la API. La herramienta lee 
 docker compose run --rm --build validar /state/bronze/UUID.zip
 ```
 
-El comando sirve para inspeccionar el archivo a mano. El procesador automático deja el estudio en `validated` con el resumen de calidad, o en `rejected` con un motivo como `multiple_studies`. Una falla técnica queda en `failed`. Después de corregirla, `POST /api/studies/{id}/retry` abre otro intento y conserva los eventos anteriores. La inferencia y los informes con puntajes siguen pendientes. [Decisión sobre la cola y los reintentos](docs/adr/002-validacion.md).
+El comando lee el ZIP desde un volumen de sólo lectura, imprime el resultado y descarta los archivos temporales que usó para revisar los encabezados.
 
 ## Qué se guarda
 

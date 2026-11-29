@@ -37,8 +37,6 @@ PostgreSQL guarda una fila por ZIP en `app.studies` y el evento de recepción en
 
 Para detener el servicio y conservar los datos, usá `docker compose stop`. Para volver a levantarlo, usá `docker compose up -d --wait`.
 
-En `GET /api/metrics/daily?day=2026-11-27` podés consultar cuántos estudios se recibieron ese día UTC, cuántos bytes ocupan y en qué estado están al consultar. Si omitís la fecha, usa el día actual en UTC. Cada ZIP se cuenta una vez, aunque se haya enviado varias veces. El conteo sale de `app.studies`. Los eventos de una misma carga sirven para reconstruir su historial.
-
 ## Correr las pruebas
 
 Las pruebas envían ZIP con texto generado para comprobar la recepción por HTTP. Usan su propia base y sus propios volúmenes en el puerto 8088. Con Python 3.11 y Docker Compose, ejecutá estos comandos desde el repositorio.
@@ -53,3 +51,11 @@ RSNA_PORT=8088 docker compose -p artia-pruebas down
 ```
 
 GitHub Actions también prueba las cargas simultáneas y verifica que se conserve el historial al recrear los contenedores.
+
+## Consultar la actividad diaria
+
+En `GET /api/metrics/daily?day=2026-11-27` podés consultar cuántos estudios se recibieron ese día UTC, cuántos bytes ocupan y en qué estado están al consultar. Si omitís la fecha, usa el día actual en UTC. Cada ZIP se cuenta una vez, aunque se haya enviado varias veces. El conteo sale de `app.studies`. Los eventos de una misma carga sirven para reconstruir su historial.
+
+```sh
+curl -fsS "http://127.0.0.1:8086/api/metrics/daily?day=2026-11-27"
+```

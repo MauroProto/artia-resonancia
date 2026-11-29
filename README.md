@@ -39,7 +39,7 @@ Reemplazá `UUID` por el identificador que devolvió la API. La herramienta lee 
 docker compose run --rm --build validar /state/bronze/UUID.zip
 ```
 
-La validación comprueba los encabezados DICOM y usa archivos temporales. El estudio sigue en `queued` hasta que se incorpore el procesamiento automático. La inferencia, la publicación del informe y la prueba con los pesos reales siguen pendientes.
+El comando lee el ZIP desde un volumen de sólo lectura, imprime el resultado y descarta los archivos temporales que usó para revisar los encabezados.
 
 ## Qué se guarda
 

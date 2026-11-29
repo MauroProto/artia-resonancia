@@ -6,9 +6,11 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-ROOT_FILES = {".dockerignore", ".gitignore", "Dockerfile", "README.md", "compose.yaml", "pyproject.toml"}
+PROJECT_FILES = {
+    ".dockerignore", ".gitignore", "Dockerfile", "README.md", "compose.yaml", "pyproject.toml",
+    "docs/prd.md", "docs/srd.md", "rsna_service/model_manifest.json",
+}
 SOURCE_TYPES = {
-    "docs": {".md"},
     "requirements": {".txt"},
     "rsna_service": {".py", ".js", ".html", ".css"},
     "scripts": {".py", ".sh"},
@@ -20,8 +22,9 @@ SOURCE_TYPES = {
 def included(path: Path):
     if any(part.casefold() in {"materias", "material de la materia"} for part in path.parts):
         return False
-    return (path.as_posix() in ROOT_FILES or path.as_posix() == "rsna_service/model_manifest.json"
-            or path.suffix in SOURCE_TYPES.get(path.parts[0], ()))
+    if path.as_posix() in PROJECT_FILES or (path.parent == Path("docs/adr") and path.suffix == ".md"):
+        return True
+    return path.suffix in SOURCE_TYPES.get(path.parts[0], ())
 
 
 def package(repo: Path, destination: Path):
@@ -45,8 +48,10 @@ def package(repo: Path, destination: Path):
         release = Path(temporary) / "entrega"
         release.mkdir()
         archive = release / "artia-local.tar.gz"
-        subprocess.run(["git", "--literal-pathspecs", "archive", "--format=tar.gz", "--prefix=artia/", "-o", str(archive),
-                        revision, "--", *paths], cwd=repo, check=True)
+        subprocess.run([
+            "git", "--literal-pathspecs", "archive", "--format=tar.gz", "--prefix=artia/",
+            "-o", str(archive), revision, "--", *paths,
+        ], cwd=repo, check=True)
         commit = release / "COMMIT"
         commit.write_text(revision + "\n")
         with (release / "SHA256SUMS").open("w") as checksums:

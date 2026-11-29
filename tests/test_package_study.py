@@ -1,6 +1,7 @@
 import csv
 import io
 import os
+from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
@@ -8,7 +9,7 @@ import pytest
 from scripts.package_study import CATALOG_COLUMNS, package_study
 
 
-def test_zip_reproducible_con_catalogo(tmp_path):
+def test_zip_reproducible_con_catalogo(tmp_path, monkeypatch):
     study = tmp_path / "1.2"
     for series in ("1.2.1", "1.2.2"):
         folder = study / series
@@ -20,7 +21,8 @@ def test_zip_reproducible_con_catalogo(tmp_path):
     first, second = tmp_path / "uno.zip", tmp_path / "dos.zip"
     assert package_study(study, first, catalog) == 2
     os.utime(study / "1.2.1/corte.DCM", (946684800, 946684800))
-    package_study(study, second, catalog)
+    monkeypatch.chdir(study)
+    package_study(Path("."), second, catalog)
     assert first.read_bytes() == second.read_bytes()
     with ZipFile(first) as archive:
         assert archive.namelist() == ["1.2.1/corte.DCM", "1.2.2/corte.DCM", "series.csv"]

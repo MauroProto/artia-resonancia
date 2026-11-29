@@ -44,6 +44,7 @@ def member(name):
 
 
 def package_study(study: Path, output: Path, catalog: Path | None = None):
+    study = study.resolve()
     files = sorted(path for path in study.rglob("*")
                    if path.suffix.lower() in (".dcm", ".dicom") and path.is_file() and not path.is_symlink())
     if not files:

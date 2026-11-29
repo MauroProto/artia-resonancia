@@ -4,3 +4,7 @@ class InvalidStudy(ValueError):
     def __init__(self, code: str):
         super().__init__(code)
         self.code = code
+
+
+class StateConflict(RuntimeError):
+    """La etapa actual del estudio impide la operación pedida."""

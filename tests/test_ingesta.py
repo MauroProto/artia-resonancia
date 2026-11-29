@@ -2,6 +2,7 @@ import hashlib
 import io
 import os
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 from zipfile import ZipFile
 
@@ -73,3 +74,27 @@ def test_recepcion_invalida(client, content_type, body, status, reason):
 
 def test_consulta_inexistente(client):
     assert client.get(f"/api/studies/{uuid4()}").status_code == 404
+
+
+def test_actividad_cuenta_un_estudio_por_zip(client, archive):
+    today = datetime.now(timezone.utc).date()
+    before = {
+        day.isoformat(): client.get("/api/metrics/daily", params={"day": day.isoformat()}).json()
+        for day in (today, today + timedelta(days=1))
+    }
+    first = client.post("/api/studies", headers=ZIP_HEADERS, content=archive)
+    assert first.status_code == 202
+    day = datetime.fromisoformat(first.json()["created_at"]).astimezone(timezone.utc).date().isoformat()
+    assert client.post("/api/studies", headers=ZIP_HEADERS, content=archive).status_code == 200
+    result = client.get("/api/metrics/daily", params={"day": day}).json()
+    assert result["day"] == day
+    assert result["studies"] == sum(result["by_stage"].values()) == before[day]["studies"] + 1
+    assert result["raw_bytes"] == before[day]["raw_bytes"] + len(archive)
+
+
+def test_actividad_sin_cargas_y_fecha_invalida(client):
+    day = "1900-01-01"
+    assert client.get("/api/metrics/daily", params={"day": day}).json() == {
+        "day": day, "studies": 0, "raw_bytes": 0, "by_stage": {},
+    }
+    assert client.get("/api/metrics/daily", params={"day": "ayer"}).status_code == 422

@@ -1,4 +1,5 @@
 from contextlib import contextmanager
+from datetime import date
 from uuid import UUID, uuid4
 
 import psycopg
@@ -59,3 +60,20 @@ class StudyStore:
                 """SELECT id, stage, attempt, created_at FROM app.studies
                    ORDER BY created_at DESC, id LIMIT 15"""
             ).fetchall()
+
+    def daily_activity(self, day: date):
+        with self.connect() as conn:
+            rows = conn.execute(
+                """SELECT stage, count(*) AS studies, sum(raw_bytes) AS raw_bytes
+                   FROM app.studies
+                   WHERE created_at >= (%s::date::timestamp AT TIME ZONE 'UTC')
+                     AND created_at < ((%s::date + 1)::timestamp AT TIME ZONE 'UTC')
+                   GROUP BY stage ORDER BY stage""",
+                (day, day),
+            ).fetchall()
+        return {
+            "day": day,
+            "studies": sum(row["studies"] for row in rows),
+            "raw_bytes": sum(int(row["raw_bytes"]) for row in rows),
+            "by_stage": {row["stage"]: row["studies"] for row in rows},
+        }

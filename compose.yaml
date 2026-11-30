@@ -20,7 +20,7 @@ services:
 
   migrar:
     image: postgres:16-alpine
-    command: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-f", "/schema/002_calidad.sql"]
+    command: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-f", "/schema/002_calidad.sql", "-f", "/schema/003_informes.sql"]
     environment:
       PGHOST: db
       PGDATABASE: rsna
@@ -28,6 +28,7 @@ services:
       PGPASSWORD: ${RSNA_DB_PASSWORD:?Ejecutá python3 scripts/configure.py}
     volumes:
       - ./sql/002_calidad.sql:/schema/002_calidad.sql:ro
+      - ./sql/003_informes.sql:/schema/003_informes.sql:ro
     depends_on:
       db:
         condition: service_healthy

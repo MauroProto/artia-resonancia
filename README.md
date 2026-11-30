@@ -67,9 +67,21 @@ Abrí el [cuaderno de Train004](notebooks/Train004_en_Colab.ipynb) en un entorno
 
 El informe identifica el estudio, los pesos y la preparación. Contiene un puntaje finito entre 0 y 1 por cada uno de los 12 hallazgos. La arquitectura y las etiquetas provienen de la [implementación de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2/rsna_service). Para demostrar resultados entrenados hace falta una corrida con ese checkpoint.
 
+## Recuperar el informe en la Mac
+
+Desde el directorio del proyecto, importá el archivo que descargaste de tu sesión de Colab. El estudio tiene que estar validado. Después reemplazá `UUID` por su identificador.
+
+```sh
+docker compose exec -T api python -m rsna_service.importar_informe < informe.json
+curl -fS -o puntajes.json http://127.0.0.1:8086/api/studies/UUID/report.json
+curl -fS -o puntajes.csv http://127.0.0.1:8086/api/studies/UUID/report.csv
+```
+
+El JSON incluye las huellas y la versión del modelo. El CSV contiene una fila con los 12 puntajes. Una consulta antes de la publicación devuelve `409`. Repetir la importación conserva el primer informe y su evento. Las pruebas de integración usan valores sintéticos en una base aislada. [Decisión sobre la inferencia en Colab](docs/adr/004-inferencia-en-colab.md).
+
 ## Qué se guarda
 
-PostgreSQL guarda una fila por ZIP en `app.studies` y los eventos de cada intento en `app.study_events`. El archivo original queda en el volumen local `artifacts`, bajo `bronze/<id>.zip`. Al arrancar, el servicio `migrar` aplica `sql/002_calidad.sql` una sola vez por base y conserva las cargas anteriores. [Decisión sobre el almacenamiento](docs/adr/001-almacenamiento.md).
+PostgreSQL guarda una fila por ZIP en `app.studies` y los eventos de cada intento en `app.study_events`. El archivo original queda en el volumen local `artifacts`, bajo `bronze/<id>.zip`. Al arrancar, el servicio `migrar` aplica las migraciones de calidad e informes una vez por base y conserva las cargas anteriores. [Decisión sobre el almacenamiento](docs/adr/001-almacenamiento.md).
 
 Para detener el servicio y conservar los datos, usá `docker compose stop`. Para volver a levantarlo, usá `docker compose up -d --wait`.
 

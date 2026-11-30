@@ -40,7 +40,10 @@ jobs:
           curl -fsS http://127.0.0.1:8088/api/studies > "$RUNNER_TEMP/estudios.json"
           id=$(jq -er 'first(.[] | select(.stage == "validated")).id' "$RUNNER_TEMP/estudios.json")
           curl -fsS "http://127.0.0.1:8088/api/studies/$id" > "$RUNNER_TEMP/estudio.json"
+          terminado=$(jq -er 'first(.[] | select(.stage == "completed")).id' "$RUNNER_TEMP/estudios.json")
+          curl -fsS "http://127.0.0.1:8088/api/studies/$terminado/report.json" > "$RUNNER_TEMP/informe.json"
           docker compose down
           docker compose up -d --wait
           curl -fsS http://127.0.0.1:8088/api/studies | cmp - "$RUNNER_TEMP/estudios.json"
           curl -fsS "http://127.0.0.1:8088/api/studies/$id" | cmp - "$RUNNER_TEMP/estudio.json"
+          curl -fsS "http://127.0.0.1:8088/api/studies/$terminado/report.json" | cmp - "$RUNNER_TEMP/informe.json"

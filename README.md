@@ -51,3 +51,5 @@ RSNA_PORT=8088 docker compose -p artia-pruebas down
 ```
 
 GitHub Actions también prueba las cargas simultáneas y verifica que se conserve el historial al recrear los contenedores.
+
+El [ensayo de la presentación](docs/demo.md) explica cómo repetir la carga y medir el recorrido que verá el usuario.

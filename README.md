@@ -67,6 +67,20 @@ Abrí el [cuaderno de Train004](notebooks/Train004_en_Colab.ipynb) en un entorno
 
 El informe identifica el estudio, los pesos y la preparación. Contiene un puntaje finito entre 0 y 1 por cada uno de los 12 hallazgos. La arquitectura y las etiquetas provienen de la [implementación de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2/rsna_service). Para demostrar resultados entrenados hace falta una corrida con ese checkpoint.
 
+### Reproducción en una estación de corrección
+
+La ejecución habitual del equipo es en Colab. Una estación Linux de corrección que tenga autorización sobre los datos y el checkpoint también puede ejecutar el mismo programa completamente en local. Con Python 3.11 y la base del proyecto levantada, usá la versión CPU del entorno de Germán y reemplazá `UUID` por el de la carga.
+
+```sh
+python3.11 -m venv .runtime/modelo
+.runtime/modelo/bin/python -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
+.runtime/modelo/bin/python -m pip install -r requirements/colab.txt
+.runtime/modelo/bin/python -m rsna_service.inferir_colab estudio.zip best.pt UUID .runtime/informe.json
+docker compose exec -T api python -m rsna_service.importar_informe < .runtime/informe.json
+```
+
+El arranque normal de Compose deja la inferencia a cargo del operador. La aceptación de este recorrido con los pesos exactos sigue pendiente. [Versiones de PyTorch para CPU](https://pytorch.org/get-started/previous-versions/).
+
 ## Recuperar el informe en la Mac
 
 Desde el directorio del proyecto, importá el archivo que descargaste de tu sesión de Colab. El estudio tiene que estar validado. Después reemplazá `UUID` por su identificador.

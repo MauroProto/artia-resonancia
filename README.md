@@ -2,7 +2,7 @@
 
 Trabajo integrador de Ingeniería de Software y de Datos (MIA203), Universidad de San Andrés. Somos Mauro, Germán y Gonzalo.
 
-Artia se propone recibir una resonancia de rodilla y devolver 12 puntajes que un profesional pueda contrastar con su lectura de un estudio retrospectivo. Empezamos por la recepción del archivo, a partir del [proyecto de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2).
+Artia se propone recibir una resonancia de rodilla y devolver 12 puntajes que un profesional pueda contrastar con su lectura de un estudio retrospectivo. Empezamos por la recepción del archivo, a partir del [proyecto de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2). El [ensayo de la presentación](docs/demo.md) recorre la carga, la validación y el informe.
 
 ## Levantar la base local
 
@@ -18,7 +18,7 @@ La respuesta esperada es `{"status":"ready"}`. El primer comando genera las clav
 
 ## Probar una carga
 
-En la API interactiva, abrí `POST /api/studies`, elegí **Try it out**, seleccioná un ZIP y ejecutá la carga. Si preferís la terminal, reemplazá la ruta del ejemplo por la de tu archivo. Para medir la carga y la descarga del informe, seguí el [ensayo de la presentación](docs/demo.md).
+En la API interactiva, abrí `POST /api/studies`, elegí **Try it out**, seleccioná un ZIP y ejecutá la carga. Si preferís la terminal, reemplazá la ruta del ejemplo por la de tu archivo.
 
 ```sh
 curl -i -H 'Content-Type: application/zip' \

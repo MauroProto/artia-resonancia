@@ -25,3 +25,13 @@ La meta inicial de tiempo es 90 segundos desde la carga hasta el informe para un
 3. Preparar las ventanas de imagen y ejecutar en Colab una prueba con el checkpoint exacto. Comparar los 12 puntajes contra una referencia del mismo estudio y dejar asentada la tolerancia.
 4. Conectar la inferencia con la cola y la consulta de informes. Comparar un proceso trabajador simple con Airflow según los reintentos, la trazabilidad y el costo de operarlos. Registrar la decisión en un ADR.
 5. Ensayar desde una copia limpia el arranque local, los requisitos de tiempo y el recorrido completo con datos reales. Completar el diseño técnico, el video y el commit de entrega.
+
+## Próxima revisión del equipo
+
+| Trabajo en revisión | Evidencia | Qué falta para cerrarlo |
+| --- | --- | --- |
+| Recepción, calidad y preparación | Mismo UUID al reenviar un ZIP. Conteos DICOM y ventanas comparados con el lector de Germán. | Revisar las PRs y repetir el ensayo desde el commit que se integrará a `main`. |
+| Inferencia e informes | Cuaderno con el checkpoint fijado. Publicación y exportación probadas con un vector sintético. | Recibir los pesos, ejecutar un caso autorizado en Colab y comparar sus 12 resultados con la referencia del mismo estudio. |
+| Presentación | Guion y comando para medir desde la carga hasta ambas descargas. | Verificar el objetivo de 90 segundos, grabar el video de 5 a 10 minutos y acordar el commit de entrega. |
+
+Cada cambio tiene una PR y una prueba que otro integrante puede repetir. En la revisión anotamos los aportes y las decisiones que efectivamente tomó el equipo. [Diseño del sistema](https://github.com/MauroProto/artia-resonancia/pull/8) · [Ensayo de presentación](https://github.com/MauroProto/artia-resonancia/pull/12).

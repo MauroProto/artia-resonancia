@@ -8,9 +8,10 @@ def test_entrega_usa_los_archivos_del_commit(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-    public = ["README.md", "rsna_service/api.py", "sql/001_schema.sql", "docs/adr/001-ejemplo.md"]
+    public = ["README.md", "rsna_service/api.py", "sql/001_schema.sql", "docs/adr/001-ejemplo.md",
+              "notebooks/Train004_en_Colab.ipynb"]
     local = ["datos/estudio.dcm", ".env", "docs/Materias/privado.md", "docs/nota-interna.md",
-             "Material de la materia/clase.md", "tests/materias/ejemplo.py"]
+             "Material de la materia/clase.md", "tests/materias/ejemplo.py", "notebooks/prueba-ejecutada.ipynb"]
     files = public + local
     for name in files:
         path = repo / name

@@ -54,6 +54,15 @@ python -m rsna_service.preparar estudio.zip .runtime/preparado
 
 ## Ejecutar el modelo en Colab
 
+Desde un checkout de esta rama podés crear el paquete de Colab con Git. Sólo incluye el código y las dependencias fijadas en el commit.
+
+```sh
+mkdir -p .runtime
+git archive --prefix=artia/ -o .runtime/artia-local.tar.gz HEAD -- \
+  'rsna_service/*.py' rsna_service/model_manifest.json notebooks/Train004_en_Colab.ipynb \
+  requirements/colab.txt requirements/preparacion.txt requirements/dicom.txt
+```
+
 Abrí el [cuaderno de Train004](notebooks/Train004_en_Colab.ipynb) en un entorno alojado en Google Colab. Usá el paquete de esta versión, el ZIP autorizado que cargaste en Artia, su UUID y el `best.pt` de Germán. El cuaderno comprueba el modelo antes de instalar dependencias y descarga `informe.json` cuando termina. La ejecución usa la GPU asignada por Colab si está disponible.
 
 El informe identifica el estudio, los pesos y la preparación. Contiene un puntaje finito entre 0 y 1 por cada uno de los 12 hallazgos. La arquitectura y las etiquetas provienen de la [implementación de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2/rsna_service). Para demostrar resultados entrenados hace falta una corrida con ese checkpoint.

@@ -13,6 +13,9 @@ flowchart LR
     B -->|Lectura del ZIP| W
     W -->|Calidad y evento del intento| P
     P -->|Estado e historial| A
+    C -->|Mismo ZIP y UUID| G[Sesión en Colab]
+    G -->|JSON descargado| I[Importación local]
+    I -->|Informe y puntajes| P
 ```
 
 La recepción está en la [base inicial](https://github.com/MauroProto/artia-resonancia/commit/ef2ad875e3318c042c4dfc16cf8e3dd633bf7074). El tramo del procesador se incorpora con las [PRs de validación](https://github.com/MauroProto/artia-resonancia/pull/2) y [registro del resultado](https://github.com/MauroProto/artia-resonancia/pull/7). El cliente puede cerrar la conexión después de recibir su identificador. La base conserva la tarea hasta que un procesador confirma el resultado.
@@ -26,9 +29,13 @@ FastAPI expone el contrato HTTP en OpenAPI. El procesador usa pydicom para leer 
 | `POST /api/studies` | Recibe hasta 800 MiB. Devuelve `202` y una dirección de consulta. Un reenvío de los mismos bytes devuelve `200` con el mismo UUID. |
 | `GET /api/studies/{id}` | Devuelve la huella SHA-256, el tamaño y los eventos ordenados por intento. Una validación aceptada agrega el conteo de cortes, las series y los planos. Un rechazo indica su causa. |
 | `POST /api/studies/{id}/retry` | Una falla técnica admite un nuevo intento con `202`. Las demás etapas responden `409`. |
+| `python -m rsna_service.importar_informe` | El operador importa el JSON por la entrada estándar desde su estación. La publicación exige una carga validada y el mismo UUID y SHA-256. |
+| `GET /api/studies/{id}/report.json` y `report.csv` | Devuelven los puntajes en el orden del modelo, `409` si todavía no están publicados o `404` si el estudio no existe. |
 | `GET /api/metrics/daily?day=2026-11-27` | Agrupa los estudios recibidos ese día UTC por su estado actual. Un ZIP reenviado cuenta una vez. [PR de actividad diaria](https://github.com/MauroProto/artia-resonancia/pull/5). |
 
 El archivo queda en `bronze/<uuid>.zip`. La tabla `app.studies` tiene una fila por archivo y un índice único por huella. La clave foránea de `app.study_events` lo vincula con sus eventos. La combinación de UUID, intento y etapa es única. El resultado de calidad y su evento se confirman en una transacción. Un respaldo que permita reprocesar el estudio necesita tanto PostgreSQL como el volumen de archivos.
+
+La [PR de informes](https://github.com/MauroProto/artia-resonancia/pull/11) agrega una cabecera por UUID en `app.reports` y una fila por par estudio-hallazgo en `app.predictions`. El catálogo `app.findings` fija el orden de las columnas. La transacción publica los 12 puntajes y el evento `completed` juntos.
 
 ## Cómo comprobarlo
 
@@ -38,6 +45,8 @@ El archivo queda en `bronze/<uuid>.zip`. La tabla `app.studies` tiene una fila p
 
 ## Alcance de la prueba del modelo
 
-La prueba de preparación y de la red se ejecutó en Colab con una muestra pública de rodilla de TCIA. La inicialización de prueba comprobó las 12 salidas de la red. Para producir los puntajes entrenados falta ejecutar Train004 con los pesos verificados, vincular su resultado con el UUID y habilitar los informes JSON y CSV. La medición de tiempo hasta el informe queda para ese recorrido completo. [Verificación del modelo](https://github.com/MauroProto/artia-resonancia/pull/3) · [Fuente de la muestra de prueba](https://www.cancerimagingarchive.net/collection/soft-tissue-sarcoma/).
+La muestra axial pública de TCIA tiene 50 cortes en dos series. Sobre el mismo ZIP, la [preparación de Artia](https://github.com/MauroProto/artia-resonancia/pull/9) produjo los mismos cuatro arreglos que el lector de Germán, incluidos los píxeles y las seis ventanas válidas. Una prueba anterior en Colab produjo 12 salidas con pesos de prueba. [Fuente de la muestra](https://www.cancerimagingarchive.net/collection/soft-tissue-sarcoma/).
+
+El [cuaderno de Train004](https://github.com/MauroProto/artia-resonancia/pull/10) genera el JSON que el operador importa al servicio. En pruebas aisladas se verificaron la persistencia, el reenvío simultáneo y la igualdad de los dos formatos con valores sintéticos. Falta ejecutar el checkpoint entrenado y medir el tiempo de punta a punta con datos reales. El [ensayo de la demo](https://github.com/MauroProto/artia-resonancia/pull/12) incluye el envío, la transferencia a Colab y la descarga de ambos informes.
 
 El despliegue de la demo escucha en la interfaz local. El volumen y la API están pensados para una computadora del equipo. Un servicio para varios usuarios necesitaría autenticación, permisos por estudio y una política de retención.

@@ -18,7 +18,7 @@ La respuesta esperada es `{"status":"ready"}`. El primer comando genera las clav
 
 ## Probar una carga
 
-En la API interactiva, abrí `POST /api/studies`, elegí **Try it out**, seleccioná un ZIP y ejecutá la carga. Si preferís la terminal, reemplazá la ruta del ejemplo por la de tu archivo.
+En la API interactiva, abrí `POST /api/studies`, elegí **Try it out**, seleccioná un ZIP y ejecutá la carga. Si preferís la terminal, reemplazá la ruta del ejemplo por la de tu archivo. Para medir la carga y la descarga del informe, seguí el [ensayo de la presentación](docs/demo.md).
 
 ```sh
 curl -i -H 'Content-Type: application/zip' \
@@ -51,5 +51,3 @@ RSNA_PORT=8088 docker compose -p artia-pruebas down
 ```
 
 GitHub Actions también prueba las cargas simultáneas y verifica que se conserve el historial al recrear los contenedores.
-
-El [ensayo de la presentación](docs/demo.md) explica cómo repetir la carga y medir el recorrido que verá el usuario.

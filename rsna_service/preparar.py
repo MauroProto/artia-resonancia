@@ -12,8 +12,7 @@ import numpy as np
 from .dicom import materialize
 from .domain import InvalidStudy
 from .geometria import preparar_ventanas
-
-VERSION = "artia-train004-44-v1"
+from .informe import VERSION
 
 
 def preparar(raw: Path, destino: Path):

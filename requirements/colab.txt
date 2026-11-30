@@ -1,0 +1,2 @@
+-r preparacion.txt
+timm==1.0.19

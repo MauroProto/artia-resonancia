@@ -52,6 +52,12 @@ python -m rsna_service.preparar estudio.zip .runtime/preparado
 
 `ventanas.npz` guarda 30 ventanas de tres cortes de 224 × 224. La máscara indica qué ventanas tienen imágenes de una misma serie. En una muestra sólo axial se usan seis. `preparacion.json` registra las huellas del ZIP y de las ventanas. La geometría de 44 cortes y el orden de los planos corresponden al [lector usado por Germán](https://github.com/Gerx07/mia203-rsna-pipeline/blob/1710993496375a52e31231f30c4d0b704a9ad0b2/rsna_service/rsna_core/geometry.py), adaptado del [corpus Knee RAPTOR](https://www.kaggle.com/datasets/dreaddevelopment/knee-raptor-corpus).
 
+## Ejecutar el modelo en Colab
+
+Abrí el [cuaderno de Train004](notebooks/Train004_en_Colab.ipynb) en un entorno alojado en Google Colab. Usá el paquete de esta versión, el ZIP autorizado que cargaste en Artia, su UUID y el `best.pt` de Germán. El cuaderno comprueba el modelo antes de instalar dependencias y descarga `informe.json` cuando termina. La ejecución usa la GPU asignada por Colab si está disponible.
+
+El informe identifica el estudio, los pesos y la preparación. Contiene un puntaje finito entre 0 y 1 por cada uno de los 12 hallazgos. La arquitectura y las etiquetas provienen de la [implementación de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2/rsna_service). Para demostrar resultados entrenados hace falta una corrida con ese checkpoint.
+
 ## Qué se guarda
 
 PostgreSQL guarda una fila por ZIP en `app.studies` y los eventos de cada intento en `app.study_events`. El archivo original queda en el volumen local `artifacts`, bajo `bronze/<id>.zip`. Al arrancar, el servicio `migrar` aplica `sql/002_calidad.sql` una sola vez por base y conserva las cargas anteriores. [Decisión sobre el almacenamiento](docs/adr/001-almacenamiento.md).

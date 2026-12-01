@@ -77,3 +77,11 @@ RSNA_PORT=8088 docker compose -p artia-pruebas down
 ```
 
 GitHub Actions también prueba las cargas simultáneas y verifica que se conserve el historial al recrear los contenedores.
+
+## Consultar la actividad diaria
+
+En `GET /api/metrics/daily?day=2026-11-27` podés consultar cuántos estudios se recibieron ese día UTC, cuántos bytes ocupan y en qué estado están al consultar. Si omitís la fecha, usa el día actual en UTC. Cada ZIP se cuenta una vez, aunque se haya enviado varias veces. El conteo sale de `app.studies`. Los eventos de una misma carga sirven para reconstruir su historial.
+
+```sh
+curl -fsS "http://127.0.0.1:8086/api/metrics/daily?day=2026-11-27"
+```

@@ -1,5 +1,6 @@
 import hashlib
 import os
+from datetime import date, datetime, timezone
 from pathlib import Path
 from uuid import UUID
 from zipfile import is_zipfile
@@ -40,6 +41,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         studies.ready()
         return {"status": "ready"}
+
+    @app.get("/api/metrics/daily", summary="Contar los estudios recibidos en un día UTC por su estado actual")
+    def daily_metrics(day: date | None = None):
+        return studies.daily_activity(day or datetime.now(timezone.utc).date())
 
     def register_upload(path: Path, digest: str, size: int):
         if not is_zipfile(path):

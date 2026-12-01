@@ -35,7 +35,17 @@ curl -i -H 'Content-Type: application/zip' \
 2. Consultá esa dirección con `GET /api/studies/{id}`. Vas a ver el tamaño, la huella SHA-256 y el evento `queued` con su fecha.
 3. Volvé a enviar exactamente el mismo archivo. La API responde `200` con el mismo identificador y `duplicate: true`. La comparación usa los bytes del ZIP. Si volvés a comprimir el estudio, la huella puede cambiar.
 
-La base acepta hasta 800 MiB por carga y comprueba el formato del contenedor ZIP. Por ahora el estudio queda en `queued`. La validación de los cortes DICOM, la inferencia, la pantalla de informes y las exportaciones quedan para las próximas etapas. Para probar la recepción alcanza con un ZIP de prueba. La demo final requerirá un estudio real con acceso autorizado y los pesos del modelo.
+La base acepta hasta 800 MiB por carga y comprueba el formato del contenedor ZIP. Para probar la recepción alcanza con un ZIP de prueba.
+
+### Validar los cortes de una carga
+
+Reemplazá `UUID` por el identificador que devolvió la API. La herramienta lee el ZIP del volumen y devuelve cuántos cortes y series contiene, sus planos y el origen de los metadatos. Para un ZIP mezclado de dos estudios devuelve el código `multiple_studies`.
+
+```sh
+docker compose run --rm --build validar /state/bronze/UUID.zip
+```
+
+El comando lee el ZIP desde un volumen de sólo lectura, imprime el resultado y descarta los archivos temporales que usó para revisar los encabezados.
 
 ## Qué se guarda
 

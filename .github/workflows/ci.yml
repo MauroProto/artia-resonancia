@@ -33,6 +33,8 @@ jobs:
           docker compose up -d --build --wait
       - name: Probar la recepción por HTTP
         run: python -m pytest -q
+      - name: Probar el comando de validación DICOM
+        run: docker compose run --rm --build validar --help
       - name: Verificar que los estudios sobreviven a un reinicio
         run: |
           curl -fsS http://127.0.0.1:8088/api/studies > "$RUNNER_TEMP/estudios.json"

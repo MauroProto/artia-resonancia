@@ -19,7 +19,9 @@ services:
       retries: 30
 
   api:
-    build: .
+    build:
+      context: .
+      target: api
     environment:
       RSNA_DATABASE_URL: postgresql://rsna_app:${RSNA_DB_PASSWORD}@db:5432/rsna
     volumes:
@@ -34,6 +36,15 @@ services:
       interval: 3s
       timeout: 4s
       retries: 15
+
+  validar:
+    profiles: ["herramientas"]
+    build:
+      context: .
+      target: validar
+    network_mode: none
+    volumes:
+      - artifacts:/state:ro
 
 volumes:
   postgres:

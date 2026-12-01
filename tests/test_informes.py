@@ -21,23 +21,26 @@ def importar(informe):
     )
 
 
+def informe_de_prueba(estudio):
+    manifiesto = json.loads(MANIFEST.read_text())
+    return {
+        "format": FORMATO, "study_id": estudio["id"], "raw_sha256": estudio["raw_sha256"],
+        "model_name": manifiesto["experiment"], "model_sha256": manifiesto["checkpoint_sha256"],
+        "pipeline_version": VERSION, "prepared_sha256": "1" * 64, "prepare_ms": 10, "inference_ms": 15,
+        "scores": {codigo: i / 11 for i, codigo in enumerate(HALLAZGOS)},
+    }
+
+
 def test_publicar_y_descargar_sin_duplicar(zip_study):
     url = os.environ.get("ARTIA_TEST_URL", "http://127.0.0.1:8088")
-    manifiesto = json.loads(MANIFEST.read_text())
     with httpx.Client(base_url=url, timeout=20, trust_env=False) as client:
         nuevo = client.post("/api/studies", content=zip_study(), headers={"Content-Type": "application/zip"})
         assert nuevo.status_code == 202
         ruta = nuevo.headers["Location"]
         estudio = result(client, ruta, "validated")
         assert client.get(ruta + "/report.json").status_code == 409
-        scores = {codigo: i / 11 for i, codigo in enumerate(HALLAZGOS)}
-        # Sólo el entorno de pruebas recibe un vector sintético de puntajes conocidos.
-        informe = {
-            "format": FORMATO, "study_id": estudio["id"], "raw_sha256": estudio["raw_sha256"],
-            "model_name": manifiesto["experiment"], "model_sha256": manifiesto["checkpoint_sha256"],
-            "pipeline_version": VERSION, "prepared_sha256": "1" * 64, "prepare_ms": 10,
-            "inference_ms": 15, "scores": scores,
-        }
+        informe = informe_de_prueba(estudio)
+        scores = informe["scores"]
         desasociado = importar({**informe, "raw_sha256": "0" * 64})
         assert desasociado.returncode and "huella del ZIP" in desasociado.stderr
         assert client.get(ruta + "/report.csv").status_code == 409

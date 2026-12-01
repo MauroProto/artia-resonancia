@@ -6,5 +6,6 @@ requirements/**
 !rsna_service/
 rsna_service/**
 !rsna_service/*.py
+!rsna_service/model_manifest.json
 **/[Mm]aterial de la materia/
 **/[Mm]aterias/

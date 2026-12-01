@@ -8,7 +8,7 @@ El equipo propone estos [requisitos y pasos para llegar a la demo](docs/prd.md).
 
 ## Levantar la base local
 
-Necesitás Docker con Compose y Python 3. Desde la raíz del repositorio, levantá los dos servicios con estos comandos.
+Necesitás Docker con Compose y Python 3. Desde la raíz del repositorio, levantá la API, PostgreSQL y el procesador con estos comandos.
 
 ```sh
 python3 scripts/configure.py
@@ -48,7 +48,7 @@ curl -i -H 'Content-Type: application/zip' \
 ```
 
 1. La primera respuesta trae `202`, un identificador y la dirección de consulta en la cabecera `Location`.
-2. Consultá esa dirección con `GET /api/studies/{id}`. Vas a ver el tamaño, la huella SHA-256 y el evento `queued` con su fecha.
+2. Consultá esa dirección con `GET /api/studies/{id}`. El historial empieza en `queued`. El procesador comprueba el SHA-256 y los encabezados DICOM. Deja el estudio en `validated` con el resumen de calidad, en `rejected` con el motivo de rechazo o en `failed` si hubo una falla técnica. Después de corregir esa falla, `POST /api/studies/{id}/retry` abre un nuevo intento. [Decisión sobre la cola y los reintentos](docs/adr/002-validacion.md).
 3. Volvé a enviar exactamente el mismo archivo. La API responde `200` con el mismo identificador y `duplicate: true`. La comparación usa los bytes del ZIP. Si volvés a comprimir el estudio, la huella puede cambiar.
 
 La base acepta hasta 800 MiB por carga y comprueba el formato del contenedor ZIP. Para probar la recepción alcanza con un ZIP de prueba.
@@ -65,7 +65,7 @@ El comando lee el ZIP desde un volumen de sólo lectura, imprime el resultado y 
 
 ## Qué se guarda
 
-PostgreSQL guarda una fila por ZIP en `app.studies` y el evento de recepción en `app.study_events`. El archivo original queda en el volumen local `artifacts`, bajo `bronze/<id>.zip`. El código de la API está en `rsna_service/` y las tablas están en `sql/001_schema.sql`. [Decisión sobre el almacenamiento](docs/adr/001-almacenamiento.md).
+PostgreSQL guarda una fila por ZIP en `app.studies` y los eventos de cada intento en `app.study_events`. El archivo original queda en el volumen local `artifacts`, bajo `bronze/<id>.zip`. Al arrancar, el servicio `migrar` aplica `sql/002_calidad.sql` una sola vez por base y conserva las cargas anteriores. [Decisión sobre el almacenamiento](docs/adr/001-almacenamiento.md).
 
 Para detener el servicio y conservar los datos, usá `docker compose stop`. Para volver a levantarlo, usá `docker compose up -d --wait`.
 
@@ -79,7 +79,7 @@ python3 -m rsna_service.verificar_modelo /ruta/best.pt
 
 ## Correr las pruebas
 
-Las pruebas envían ZIP con texto generado para comprobar la recepción por HTTP. Usan su propia base y sus propios volúmenes en el puerto 8088. Con Python 3.11 y Docker Compose, ejecutá estos comandos desde el repositorio.
+Las pruebas envían ZIP generados y resonancias sintéticas para comprobar la recepción, la validación y los rechazos por HTTP. Usan su propia base y sus propios volúmenes en el puerto 8088. Con Python 3.11 y Docker Compose, ejecutá estos comandos desde el repositorio.
 
 ```sh
 python3 -m venv .venv

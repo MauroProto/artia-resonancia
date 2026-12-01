@@ -18,6 +18,35 @@ services:
       timeout: 3s
       retries: 30
 
+  migrar:
+    image: postgres:16-alpine
+    command: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-f", "/schema/002_calidad.sql"]
+    environment:
+      PGHOST: db
+      PGDATABASE: rsna
+      PGUSER: rsna_app
+      PGPASSWORD: ${RSNA_DB_PASSWORD:?Ejecutá python3 scripts/configure.py}
+    volumes:
+      - ./sql/002_calidad.sql:/schema/002_calidad.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  procesador:
+    build:
+      context: .
+      target: validar
+    entrypoint: ["python", "-m", "rsna_service.procesar"]
+    command: []
+    restart: on-failure
+    environment:
+      RSNA_DATABASE_URL: postgresql://rsna_app:${RSNA_DB_PASSWORD}@db:5432/rsna
+    volumes:
+      - artifacts:/state:ro
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+
   api:
     build:
       context: .
@@ -29,8 +58,8 @@ services:
     ports:
       - "127.0.0.1:${RSNA_PORT:-8086}:8000"
     depends_on:
-      db:
-        condition: service_healthy
+      migrar:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
       interval: 3s

@@ -1,6 +1,7 @@
 import hashlib
 import io
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
@@ -44,8 +45,9 @@ def test_recepcion_y_reenvio(client, archive):
     assert repeat.json()["duplicate"] is True
     receipt = client.get(url)
     assert receipt.status_code == 200
-    assert receipt.json()["stage"] == "queued"
-    assert [event["stage"] for event in receipt.json()["events"]] == ["queued"]
+    assert study["stage"] == "queued"
+    stages = [event["stage"] for event in receipt.json()["events"]]
+    assert stages in (["queued"], ["queued", "rejected"])
     assert study["id"] in {row["id"] for row in client.get("/api/studies").json()}
 
 
@@ -58,7 +60,36 @@ def test_reenvios_simultaneos(client, archive):
     assert sorted(response.status_code for response in responses) == [200, 200, 200, 202]
     assert len({response.json()["id"] for response in responses}) == 1
     receipt = client.get(responses[0].headers["Location"]).json()
-    assert len(receipt["events"]) == 1
+    assert [event["stage"] for event in receipt["events"]].count("queued") == 1
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_procesamiento_automatico(client, zip_study, mixed):
+    body = zip_study(mixed_study=mixed)
+    first = client.post("/api/studies", headers=ZIP_HEADERS, content=body)
+    assert first.status_code == 202
+    location = first.headers["Location"]
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        receipt = client.get(location).json()
+        if receipt["stage"] != "queued":
+            break
+        time.sleep(0.1)
+    expected = "rejected" if mixed else "validated"
+    assert receipt["stage"] == expected
+    assert [(e["stage"], e["attempt"]) for e in receipt["events"]] == [("queued", 1), (expected, 1)]
+    if mixed:
+        assert receipt["error_code"] == "multiple_studies"
+        assert receipt["quality"] is None
+    else:
+        assert receipt["error_code"] is None
+        assert receipt["quality"] == {
+            "dicom_count": 15, "series_count": 3, "planes": ["Sagittal", "Coronal", "Axial"],
+            "series_source": "dicom",
+        }
+    assert client.post(location + "/retry").status_code == 409
+    assert client.post("/api/studies", headers=ZIP_HEADERS, content=body).json()["duplicate"] is True
+    assert client.get(location).json() == receipt
 
 
 @pytest.mark.parametrize(("content_type", "body", "status", "reason"), [

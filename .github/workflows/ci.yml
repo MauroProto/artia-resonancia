@@ -67,17 +67,21 @@ jobs:
         run: |
           python -m pip install -r requirements/dev.txt
           ruff check rsna_service scripts tests
-      - name: Levantar la API y PostgreSQL
+      - name: Actualizar una base con una carga anterior y recuperar el archivo
         run: |
           python scripts/configure.py
-          docker compose up -d --build --wait
+          python tests/verificar_actualizacion.py
       - name: Probar la recepción por HTTP
         run: python -m pytest -q
       - name: Probar el comando de validación DICOM
         run: docker compose run --rm --build validar --help
       - name: Verificar que los estudios sobreviven a un reinicio
         run: |
+          timeout 40 bash -c 'until curl -fsS http://127.0.0.1:8088/api/studies | jq -e "all(.[]; .stage != \"queued\")" >/dev/null; do sleep 1; done'
           curl -fsS http://127.0.0.1:8088/api/studies > "$RUNNER_TEMP/estudios.json"
+          id=$(jq -er 'first(.[] | select(.stage == "validated")).id' "$RUNNER_TEMP/estudios.json")
+          curl -fsS "http://127.0.0.1:8088/api/studies/$id" > "$RUNNER_TEMP/estudio.json"
           docker compose down
           docker compose up -d --wait
           curl -fsS http://127.0.0.1:8088/api/studies | cmp - "$RUNNER_TEMP/estudios.json"
+          curl -fsS "http://127.0.0.1:8088/api/studies/$id" | cmp - "$RUNNER_TEMP/estudio.json"

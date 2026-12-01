@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import MAX_UPLOAD, Settings
-from .db import StudyStore
+from .db import RetryNotAllowed, StudyStore
 from .storage import Artifacts
 
 
@@ -99,6 +99,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/studies/{study_id}", summary="Consultar la recepción y sus eventos")
     def status(study_id: UUID):
         study = studies.get(study_id)
+        if study is None:
+            raise HTTPException(404, "study_not_found")
+        return study
+
+    @app.post("/api/studies/{study_id}/retry", status_code=202, summary="Reintentar una falla de procesamiento")
+    def retry(study_id: UUID):
+        try:
+            study = studies.retry_failed(study_id)
+        except RetryNotAllowed:
+            raise HTTPException(409, "study_not_failed") from None
         if study is None:
             raise HTTPException(404, "study_not_found")
         return study

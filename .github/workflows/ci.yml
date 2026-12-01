@@ -3,8 +3,7 @@ name: Pruebas de Artia
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  pull_request: {}
 
 permissions:
   contents: read
@@ -62,7 +61,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: requirements/dev.txt
+          cache-dependency-path: requirements/*.txt
       - name: Revisar el código
         run: |
           python -m pip install -r requirements/dev.txt

@@ -63,6 +63,17 @@ docker compose run --rm --build validar /state/bronze/UUID.zip
 
 El comando lee el ZIP desde un volumen de sólo lectura, imprime el resultado y descarta los archivos temporales que usó para revisar los encabezados.
 
+## Preparar las ventanas de imagen
+
+Desde el repositorio y con Python 3.11, el mismo comando prepara un estudio en la Mac o en Colab. La salida requiere una carpeta nueva.
+
+```sh
+python -m pip install -r requirements/preparacion.txt
+python -m rsna_service.preparar estudio.zip .runtime/preparado
+```
+
+`ventanas.npz` guarda 30 ventanas de tres cortes de 224 × 224. La máscara indica qué ventanas tienen imágenes de una misma serie. En una muestra sólo axial se usan seis. `preparacion.json` registra las huellas del ZIP y de las ventanas. La geometría de 44 cortes y el orden de los planos corresponden al [lector usado por Germán](https://github.com/Gerx07/mia203-rsna-pipeline/blob/1710993496375a52e31231f30c4d0b704a9ad0b2/rsna_service/rsna_core/geometry.py), adaptado del [corpus Knee RAPTOR](https://www.kaggle.com/datasets/dreaddevelopment/knee-raptor-corpus).
+
 ## Qué se guarda
 
 PostgreSQL guarda una fila por ZIP en `app.studies` y los eventos de cada intento en `app.study_events`. El archivo original queda en el volumen local `artifacts`, bajo `bronze/<id>.zip`. Al arrancar, el servicio `migrar` aplica `sql/002_calidad.sql` una sola vez por base y conserva las cargas anteriores. [Decisión sobre el almacenamiento](docs/adr/001-almacenamiento.md).

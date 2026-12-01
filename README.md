@@ -18,6 +18,12 @@ La respuesta esperada es `{"status":"ready"}`. El primer comando genera las clav
 
 ## Probar una carga
 
+Si tenés un estudio RSNA local, podés armar el ZIP desde su carpeta. El catálogo es opcional. Cuando lo incluís, el ZIP conserva las series de ese estudio en el orden del catálogo. Con los mismos cortes, catálogo y versión del compresor se obtiene el mismo ZIP aunque cambien las fechas de los archivos.
+
+```sh
+python3 scripts/package_study.py /ruta/train_series/UID .runtime/estudio.zip --catalog /ruta/train_series.csv
+```
+
 En la API interactiva, abrí `POST /api/studies`, elegí **Try it out**, seleccioná un ZIP y ejecutá la carga. Si preferís la terminal, reemplazá la ruta del ejemplo por la de tu archivo.
 
 ```sh

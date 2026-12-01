@@ -14,6 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import MAX_UPLOAD, Settings
 from .db import RetryNotAllowed, StudyStore
+from .exportar import rutas_informes
 from .storage import Artifacts
 
 
@@ -113,4 +114,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404, "study_not_found")
         return study
 
+    app.include_router(rutas_informes(studies))
     return app

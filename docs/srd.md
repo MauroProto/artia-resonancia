@@ -9,13 +9,15 @@ flowchart LR
     C[Cliente] -->|ZIP por HTTP| A[API FastAPI]
     A -->|Guarda el original| B[Volumen bronze]
     A -->|Registra la recepción| P[(PostgreSQL)]
-    P -->|Estudio en cola| W[Procesador DICOM]
+    P -->|Estudio en cola| W[Validación DICOM]
     B -->|Lectura del ZIP| W
     W -->|Calidad y evento del intento| P
     P -->|Estado e historial| A
     C -->|Mismo ZIP y UUID| G[Sesión en Colab]
     G -->|JSON descargado| I[Importación local]
-    I -->|Informe y puntajes| P
+    I -->|Guarda informe y puntajes| P
+    P -->|Informe recibido| D[Publicación con Airflow]
+    D -->|Marca completed y registra el evento| P
 ```
 
 La recepción está en la [base inicial](https://github.com/MauroProto/artia-resonancia/commit/ef2ad875e3318c042c4dfc16cf8e3dd633bf7074). El tramo del procesador se incorpora con las [PRs de validación](https://github.com/MauroProto/artia-resonancia/pull/2) y [registro del resultado](https://github.com/MauroProto/artia-resonancia/pull/7). El cliente puede cerrar la conexión después de recibir su identificador. La base conserva la tarea hasta que un procesador confirma el resultado.
@@ -35,7 +37,7 @@ FastAPI expone el contrato HTTP en OpenAPI. El procesador usa pydicom para leer 
 
 El archivo queda en `bronze/<uuid>.zip`. La tabla `app.studies` tiene una fila por archivo y un índice único por huella. La clave foránea de `app.study_events` lo vincula con sus eventos. La combinación de UUID, intento y etapa es única. El resultado de calidad y su evento se confirman en una transacción. Un respaldo que permita reprocesar el estudio necesita tanto PostgreSQL como el volumen de archivos.
 
-La [PR de informes](https://github.com/MauroProto/artia-resonancia/pull/11) agrega una cabecera por UUID en `app.reports` y una fila por par estudio-hallazgo en `app.predictions`. El catálogo `app.findings` fija el orden de las columnas. La transacción publica los 12 puntajes y el evento `completed` juntos.
+La [PR de informes](https://github.com/MauroProto/artia-resonancia/pull/11) agrega una cabecera por UUID en `app.reports` y una fila por par estudio-hallazgo en `app.predictions`. El catálogo `app.findings` fija el orden de las columnas. En el modo básico la importación publica el informe en la misma transacción. Con Airflow, el importador guarda los 12 puntajes juntos. Una tarea del DAG los hace visibles al confirmar el estado `completed` y su evento. [Decisión sobre la orquestación](adr/005-orquestacion-con-airflow.md).
 
 ## Cómo comprobarlo
 

@@ -151,3 +151,17 @@ En `GET /api/metrics/daily?day=2026-11-27` podés consultar cuántos estudios se
 ```sh
 curl -fsS "http://127.0.0.1:8086/api/metrics/daily?day=2026-11-27"
 ```
+
+### Analítica y calidad de datos con dbt
+
+Desde la misma configuración de Compose, ejecutá el servicio de analítica. Para la demo, la contraseña se genera en la terminal y queda en el entorno de esa sesión.
+
+```sh
+ARTIA_DBT_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+export ARTIA_DBT_PASSWORD
+docker compose -f compose.yaml -f compose.analitica.yaml run --rm analitica
+docker compose exec -T db psql -U postgres -d rsna \
+  -c 'SELECT * FROM mart.actividad_diaria ORDER BY dia_utc DESC'
+```
+
+Con Airflow, incluí también `-f compose.airflow.yaml` después de `-f compose.yaml` y usá los archivos de entorno de ese modo. dbt crea cuatro vistas con estudios, hallazgos, puntajes publicados y actividad UTC. Sus pruebas verifican que cada estudio publicado tenga exactamente los 12 hallazgos, puntajes válidos y un evento de publicación. [Decisión sobre la capa analítica](docs/adr/006-analitica-con-dbt.md).

@@ -1,0 +1,9 @@
+name: artia
+version: '1.0.0'
+config-version: 2
+profile: artia
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  artia:
+    +materialized: view

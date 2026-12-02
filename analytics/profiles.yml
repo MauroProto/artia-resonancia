@@ -1,0 +1,12 @@
+artia:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: db
+      port: 5432
+      user: artia_analitica
+      password: "{{ env_var('DBT_ENV_SECRET_PASSWORD') }}"
+      dbname: rsna
+      schema: mart
+      threads: 2

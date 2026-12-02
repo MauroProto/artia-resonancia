@@ -20,6 +20,8 @@ mkdir -p .runtime
 python3 scripts/ensayar_recorrido.py /ruta/estudio.zip --espera 900 > .runtime/ensayo.json
 ```
 
+Para repetir la aceptación en una estación local con los pesos originales, usá `--checkpoint-local /ruta/best.pt --referencia /ruta/referencia-estudio-demo.json`. Esa opción ejecuta el módulo de Colab con CPU, importa el informe en el contenedor `api` y comprueba los 12 puntajes contra la referencia. Usá una carga nueva para medir la inferencia de esa corrida. [Entorno de corrección](../README.md#reproducción-en-una-estación-de-corrección).
+
 El cronómetro empieza antes del envío y termina después de descargar y comparar JSON y CSV. La meta del PRD es 90 segundos para una carga nueva con informe completo. El comprobante deja esa meta sin evaluar en un reenvío o en un ensayo que termina en la validación. Para repetir la medición inicial se puede usar un proyecto de Compose de prueba con volúmenes propios.
 
 ## Revisión del equipo

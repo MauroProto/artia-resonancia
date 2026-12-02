@@ -91,17 +91,19 @@ El informe identifica el estudio, los pesos y la preparación. Contiene un punta
 
 ### Reproducción en una estación de corrección
 
-La ejecución habitual del equipo es en Colab. Una estación Linux de corrección que tenga autorización sobre los datos y el checkpoint también puede ejecutar el mismo programa completamente en local. Con Python 3.11 y la base del proyecto levantada, usá la versión CPU del entorno de Germán y reemplazá `UUID` por el de la carga.
+La ejecución habitual del equipo es en Colab. En una estación Linux de corrección con acceso autorizado a los insumos, el ensayo también puede ejecutar el mismo módulo en CPU. Usá la configuración de Compose con la que levantaste la API.
 
 ```sh
 python3.11 -m venv .runtime/modelo
 .runtime/modelo/bin/python -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
 .runtime/modelo/bin/python -m pip install -r requirements/colab.txt
-.runtime/modelo/bin/python -m rsna_service.inferir_colab estudio.zip best.pt UUID .runtime/informe.json
-docker compose exec -T api python -m rsna_service.importar_informe < .runtime/informe.json
+.runtime/modelo/bin/python scripts/ensayar_recorrido.py /ruta/estudio-demo.zip \
+  --checkpoint-local /ruta/best.pt --referencia /ruta/referencia-estudio-demo.json --espera 180
 ```
 
-El arranque normal de Compose deja la inferencia a cargo del operador. La aceptación de este recorrido con los pesos exactos sigue pendiente. [Versiones de PyTorch para CPU](https://pytorch.org/get-started/previous-versions/).
+El ensayo envía el ZIP, espera su validación, ejecuta Train004, importa el informe y verifica que los 12 puntajes de JSON y CSV coincidan. La referencia es opcional. Si la incluís, el ZIP y el checkpoint deben tener las mismas huellas que el informe de referencia. La diferencia absoluta máxima permitida es `1e-5`. [Entorno PyTorch CPU](https://pytorch.org/get-started/previous-versions/).
+
+En una corrida local nueva sobre Intel i7-14700F con cuatro hilos de PyTorch, el ZIP de referencia de 144 DICOM y 5 series completó el recorrido en **7,0 s** con el procesador básico. La preparación tomó 371 ms y la inferencia 3.870 ms. Los 12 puntajes coincidieron con la referencia del TP original, con diferencia absoluta máxima de 0. El tiempo corresponde a ese estudio y entorno. [Ensayo de presentación](docs/demo.md).
 
 ## Recuperar el informe en la Mac
 

@@ -3,7 +3,7 @@ import io
 
 import pytest
 
-from scripts.ensayar_recorrido import comparar
+from scripts.ensayar_recorrido import comparar, comparar_referencia
 
 
 def test_comparacion_de_informes_de_una_misma_carga():
@@ -23,3 +23,19 @@ def test_comparacion_de_informes_de_una_misma_carga():
             comparar(informe, cambio, estudio, huella)
     with pytest.raises(ValueError):
         comparar(informe, tabla, estudio, "0" * 64)
+
+
+def test_referencia_comprueba_huellas_y_puntajes():
+    informe = {
+        "study_id": "artia", "raw_sha256": "1" * 64, "model_sha256": "2" * 64,
+        "predictions": [{"code": f"hallazgo-{i}", "score": 0.25} for i in range(12)],
+    }
+    referencia = {**informe, "study_id": "original", "predictions": list(reversed(informe["predictions"]))}
+    assert comparar_referencia(informe, referencia) == 0
+    for clave in ("raw_sha256", "model_sha256"):
+        with pytest.raises(ValueError, match="mismo ZIP y checkpoint"):
+            comparar_referencia(informe, {**referencia, clave: "0" * 64})
+    for score in (0.24, float("nan")):
+        cambiado = [*referencia["predictions"][:-1], {"code": "hallazgo-0", "score": score}]
+        with pytest.raises(ValueError):
+            comparar_referencia(informe, {**referencia, "predictions": cambiado})

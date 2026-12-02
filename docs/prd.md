@@ -31,7 +31,7 @@ La meta inicial de tiempo es 90 segundos desde la carga hasta el informe para un
 | Trabajo en revisión | Evidencia | Qué falta para cerrarlo |
 | --- | --- | --- |
 | Recepción, calidad y preparación | Mismo UUID al reenviar un ZIP. Conteos DICOM y ventanas comparados con el lector de Germán. | Revisar las PRs y repetir el ensayo desde el commit que se integrará a `main`. |
-| Inferencia e informes | Cuaderno con el checkpoint fijado. Publicación y exportación probadas con un vector sintético. | Recibir los pesos, ejecutar un caso autorizado en Colab y comparar sus 12 resultados con la referencia del mismo estudio. |
+| Inferencia e informes | Cuaderno con checkpoint fijado. Ensayo local CPU con pesos entrenados, 12 puntajes iguales a la referencia y exportación JSON y CSV. | Repetir el recorrido con el cuaderno en Colab para la presentación. |
 | Presentación | Guion y comando para medir desde la carga hasta ambas descargas. | Verificar el objetivo de 90 segundos, grabar el video de 5 a 10 minutos y acordar el commit de entrega. |
 
 Cada cambio tiene una PR y una prueba que otro integrante puede repetir. En la revisión anotamos los aportes y las decisiones que efectivamente tomó el equipo. [Diseño del sistema](https://github.com/MauroProto/artia-resonancia/pull/8) · [Ensayo de presentación](https://github.com/MauroProto/artia-resonancia/pull/12).

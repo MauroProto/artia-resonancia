@@ -9,6 +9,7 @@ import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -115,4 +116,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return study
 
     app.include_router(rutas_informes(studies))
+    app.mount("/", StaticFiles(directory=Path(__file__).with_name("web"), html=True), name="web")
     return app

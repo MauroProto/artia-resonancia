@@ -5,6 +5,10 @@ requirements/**
 !requirements/dicom.txt
 !rsna_service/
 rsna_service/**
+!rsna_service/web/
+!rsna_service/web/*.html
+!rsna_service/web/*.css
+!rsna_service/web/*.js
 !rsna_service/*.py
 !rsna_service/model_manifest.json
 **/[Mm]aterial de la materia/

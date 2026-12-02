@@ -136,7 +136,7 @@ meter::-moz-meter-bar { background: #386ac1; }
 .history-list button { justify-self: start; }
 .footer { margin-block: 24px 33px; color: var(--muted); font-size: .8rem; }
 @media (max-width: 720px) {
-  .workspace, .scores { grid-template-columns: 1fr; }
+  .workspace, .scores { grid-template-columns: minmax(0, 1fr); }
   .topbar-inner, .shell { padding-inline: 17px; }
   .topbar-inner { min-height: 59px; }
   .heading { margin-top: 27px; }

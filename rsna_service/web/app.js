@@ -98,7 +98,7 @@ function showResult(id, report) {
     ["Versión de preparación", report.pipeline_version],
     ["Inferencia", (report.inference_ms / 1000).toLocaleString("es-AR") + " s"],
   ]);
-  element("scores").replaceChildren(...study.predictions.map((prediction) => {
+  element("scores").replaceChildren(...report.predictions.map((prediction) => {
     const listItem = document.createElement("li");
     listItem.className = "score";
     const name = document.createElement("span");

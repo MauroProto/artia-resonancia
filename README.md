@@ -6,6 +6,21 @@ Artia se propone recibir una resonancia de rodilla y devolver 12 puntajes que un
 
 El equipo propone estos [requisitos y pasos para llegar a la demo](docs/prd.md).
 
+## Partes simuladas o simplificadas
+
+Artia es una demo académica. Estas partes funcionan de forma reducida respecto de un sistema en producción. La tabla indica qué haría falta para completarlas. Las causas y los límites de escala están en el [diseño técnico](docs/srd.md#cuellos-de-botella-y-cómo-escalaría).
+
+| Parte | Cómo funciona en la demo | Qué haría falta en producción |
+| --- | --- | --- |
+| Inferencia | Un integrante lleva el ZIP y el UUID a Colab, ejecuta Train004 y vuelve a importar el JSON. Compose no ejecuta el modelo. [ADR 004](docs/adr/004-inferencia-en-colab.md). | Un trabajador con GPU que tome los estudios `validated` de la cola y publique el informe sin pasos manuales. |
+| Datos de las pruebas | Las pruebas de integración generan resonancias DICOM sintéticas (`tests/conftest.py`). La publicación y la exportación se prueban con puntajes sintéticos. | Un conjunto de estudios autorizados y desidentificados para pruebas de regresión del modelo. |
+| Datos reales | Los estudios RSNA y el checkpoint no están en el repositorio. Cada integrante los obtiene con su propia autorización. La preparación se comparó con una muestra axial pública de TCIA. | Un acuerdo de uso de datos con la institución y un repositorio de imágenes con acceso controlado. |
+| Acceso | No hay autenticación ni permisos por estudio. La API escucha sólo en `127.0.0.1`. | Usuarios, roles y permisos por estudio, además de un registro de auditoría de las consultas. |
+| Almacenamiento | El ZIP queda en un volumen local de Docker que comparten la API y el procesador. No hay respaldos automáticos. | Almacenamiento de objetos con versiones y respaldos de PostgreSQL y de los archivos. |
+| Retención y borrado | No hay una política implementada. Los estudios quedan guardados hasta que se borran los volúmenes. | Un plazo de retención y un procedimiento de supresión que abarque la base, los archivos y los respaldos. |
+| Despliegue | No hay un servidor permanente. GitHub Actions levanta el paquete en un entorno efímero y lo descarta. [ADR 003](docs/adr/003-entrega-local.md). | Un entorno de staging y otro de producción, con despliegue desde la rama principal. |
+| Evaluación clínica | El sistema reproduce los puntajes del modelo, pero no mide su precisión diagnóstica. | Una validación clínica con un conjunto independiente y la revisión de profesionales. |
+
 ## Levantar la base local
 
 Necesitás Docker con Compose y Python 3. Desde la raíz del repositorio, levantá la API, PostgreSQL y el procesador con estos comandos.

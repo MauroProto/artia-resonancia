@@ -1,0 +1,3 @@
+# Los scripts y archivos de configuración se montan o se copian en contenedores Linux.
+# Con CRLF, sql/init.sh falla al iniciar PostgreSQL desde un clon hecho en Windows.
+* text=auto eol=lf

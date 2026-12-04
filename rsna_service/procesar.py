@@ -30,6 +30,27 @@ def inspect_archive(path: Path, expected_sha: str):
         return "failed", None, "validation_error"
 
 
+def _validar(conn, store, files, study):
+    stage, quality, error = inspect_archive(files.archive(study["id"]), study["raw_sha256"])
+    conn.execute(
+        """UPDATE app.studies SET stage = %s, quality = %s, error_code = %s WHERE id = %s""",
+        (stage, Jsonb(quality) if quality is not None else None, error, study["id"]),
+    )
+    store.log_event(conn, study["id"], study["attempt"], stage)
+    return stage
+
+
+def validar_intento(store: StudyStore, files: Artifacts, study_id: str, attempt: int):
+    with store.connect() as conn:
+        study = conn.execute(
+            """SELECT id, attempt, raw_sha256, stage FROM app.studies
+               WHERE id = %s AND attempt = %s FOR UPDATE""", (study_id, attempt),
+        ).fetchone()
+        if not study or study["stage"] != "queued":
+            return study["stage"] if study else None
+        return _validar(conn, store, files, study)
+
+
 def process_one(store: StudyStore, files: Artifacts):
     with store.connect() as conn:
         study = conn.execute(
@@ -38,12 +59,7 @@ def process_one(store: StudyStore, files: Artifacts):
         ).fetchone()
         if study is None:
             return False
-        stage, quality, error = inspect_archive(files.archive(study["id"]), study["raw_sha256"])
-        conn.execute(
-            """UPDATE app.studies SET stage = %s, quality = %s, error_code = %s WHERE id = %s""",
-            (stage, Jsonb(quality) if quality is not None else None, error, study["id"]),
-        )
-        store.log_event(conn, study["id"], study["attempt"], stage)
+        _validar(conn, store, files, study)
     return True
 
 

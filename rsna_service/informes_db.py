@@ -11,7 +11,23 @@ def _resultados(conn, study_id):
     ).fetchall()
 
 
-def publicar(store, datos):
+def _completar(conn, store, study_id, attempt):
+    estudio = conn.execute(
+        """UPDATE app.studies AS s SET stage = 'completed' FROM app.reports AS r
+           WHERE s.id = %s AND s.attempt = %s AND s.stage = 'validated' AND r.study_id = s.id
+           RETURNING s.id""", (study_id, attempt),
+    ).fetchone()
+    if estudio:
+        store.log_event(conn, study_id, attempt, "completed")
+    return bool(estudio)
+
+
+def publicar_pendiente(store, study_id, attempt):
+    with store.connect() as conn:
+        return _completar(conn, store, study_id, attempt)
+
+
+def publicar(store, datos, *, diferir=False):
     informe = validar_informe(datos)
     study_id = informe["study_id"]
     with store.connect() as conn:
@@ -22,15 +38,15 @@ def publicar(store, datos):
             raise ValueError("El UUID no corresponde a un estudio de Artia")
         if estudio["raw_sha256"] != informe["raw_sha256"]:
             raise ValueError("La huella del ZIP difiere de la carga original")
-        if estudio["stage"] == "completed":
-            previo = conn.execute(
-                """SELECT prepared_sha256, model_name, model_sha256, pipeline_version
-                   FROM app.reports WHERE study_id = %s""", (study_id,),
-            ).fetchone()
+        previo = conn.execute(
+            """SELECT prepared_sha256, model_name, model_sha256, pipeline_version
+               FROM app.reports WHERE study_id = %s""", (study_id,),
+        ).fetchone()
+        if previo:
             scores = {r["code"]: r["score"] for r in _resultados(conn, study_id)}
-            if previo and all(informe[k] == v for k, v in previo.items()) and scores == informe["scores"]:
-                return False
-            raise ValueError("Ya existe otro informe para este estudio")
+            if any(informe[k] != v for k, v in previo.items()) or scores != informe["scores"]:
+                raise ValueError("Ya existe otro informe para este estudio")
+            return not diferir and _completar(conn, store, study_id, estudio["attempt"])
         if estudio["stage"] != "validated":
             raise ValueError("El estudio debe estar validado antes de importar el informe")
         conn.execute(
@@ -44,8 +60,8 @@ def publicar(store, datos):
                 "INSERT INTO app.predictions (study_id, finding_code, score) VALUES (%s, %s, %s)",
                 [(study_id, codigo, puntaje) for codigo, puntaje in informe["scores"].items()],
             )
-        conn.execute("UPDATE app.studies SET stage = 'completed' WHERE id = %s", (study_id,))
-        store.log_event(conn, study_id, estudio["attempt"], "completed")
+        if not diferir:
+            _completar(conn, store, study_id, estudio["attempt"])
         return True
 
 

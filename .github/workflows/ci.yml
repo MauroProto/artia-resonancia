@@ -9,9 +9,39 @@ permissions:
   contents: read
 
 jobs:
+  airflow:
+    name: Validar y publicar con Airflow
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      COMPOSE_PROJECT_NAME: artia-pruebas-airflow
+      COMPOSE_FILE: compose.yaml:compose.airflow.yaml
+      COMPOSE_ENV_FILES: .env,.env.airflow
+      ARTIA_TEST_URL: http://127.0.0.1:8088
+      RSNA_PORT: "8088"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Levantar el DAG desde el paquete de entrega
+        run: |
+          python scripts/empaquetar_version.py "$RUNNER_TEMP/paquete"
+          tar -xzf "$RUNNER_TEMP/paquete/artia-local.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/artia"
+          python -m pip install -r requirements/dev.txt
+          python scripts/configure.py --airflow
+          docker compose up -d --build --wait --wait-timeout 240
+      - name: Validar un estudio y publicar su informe de prueba después de un reinicio
+        run: |
+          cd "$RUNNER_TEMP/artia"
+          python -m pytest -q tests/recorrido_airflow.py
+
   entrega:
     name: Desplegar y comprobar el paquete local
-    needs: recepcion
+    needs: [recepcion, airflow]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -65,7 +95,7 @@ jobs:
       - name: Revisar el código
         run: |
           python -m pip install -r requirements/dev.txt
-          ruff check rsna_service scripts tests
+          ruff check dags rsna_service scripts tests
       - name: Actualizar una base con una carga anterior y recuperar el archivo
         run: |
           python scripts/configure.py

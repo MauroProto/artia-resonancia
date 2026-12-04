@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 PROJECT_FILES = {
     ".dockerignore", ".gitignore", "Dockerfile", "README.md", "compose.yaml", "pyproject.toml",
     "docs/prd.md", "docs/srd.md", "docs/demo.md", "rsna_service/model_manifest.json",
-    "notebooks/Train004_en_Colab.ipynb",
+    "notebooks/Train004_en_Colab.ipynb", "compose.airflow.yaml", "dags/rsna_study.py",
 }
 SOURCE_TYPES = {
     "requirements": {".txt"},

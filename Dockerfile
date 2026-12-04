@@ -17,4 +17,11 @@ USER service
 ENTRYPOINT ["python", "-m", "rsna_service.validar"]
 CMD ["--help"]
 
+FROM apache/airflow:3.4.0-python3.11 AS airflow
+COPY requirements/dicom.txt /tmp/dicom.txt
+RUN pip install --no-cache-dir -r /tmp/dicom.txt && pip check
+ENV PYTHONPATH=/opt/artia
+COPY rsna_service /opt/artia/rsna_service
+COPY dags /opt/artia/dags
+
 FROM servicio AS api

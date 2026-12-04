@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 
 from .config import Settings
@@ -23,10 +24,14 @@ def main():
     parser.parse_args()
     try:
         datos = json.load(sys.stdin, object_pairs_hook=claves_unicas)
-        creado = publicar(StudyStore(Settings.load().dsn), datos)
+        diferir = os.getenv("ARTIA_PUBLICACION") == "airflow"
+        creado = publicar(StudyStore(Settings.load().dsn), datos, diferir=diferir)
     except ValueError as error:
         parser.exit(1, f"{error}\n")
-    print("Informe registrado" if creado else "El mismo informe ya estaba registrado")
+    if diferir and creado:
+        print("Informe recibido para publicar con Airflow")
+    else:
+        print("Informe registrado" if creado else "El mismo informe ya estaba registrado")
 
 
 if __name__ == "__main__":

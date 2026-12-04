@@ -18,6 +18,25 @@ curl -fsS http://127.0.0.1:8086/api/health
 
 La respuesta esperada es `{"status":"ready"}`. El primer comando genera las claves de PostgreSQL en `.env` y conserva las existentes en los siguientes arranques. La API escucha en el puerto local 8086. [Abrir la API interactiva](http://127.0.0.1:8086/docs).
 
+### Usar Airflow con Colab
+
+Para la demo con orquestación, ejecutá estos comandos desde el proyecto en la misma terminal. Compose usa Airflow como procesador local.
+
+```sh
+python3 scripts/configure.py --airflow
+export COMPOSE_FILE=compose.yaml:compose.airflow.yaml
+export COMPOSE_ENV_FILES=.env,.env.airflow
+docker compose up -d --build --wait
+```
+
+Abrí el DAG `rsna_study` con el usuario `operador`. Para consultar la clave generada en tu terminal, usá `docker compose exec procesador cat /opt/airflow/simple_auth_manager_passwords.json.generated`. [Abrir Airflow](http://127.0.0.1:8087).
+
+1. Cargá el ZIP por la API. Airflow valida cada UUID y registra el resultado en Artia.
+2. Cuando el estudio esté en `validated`, llevá el ZIP y el UUID al cuaderno de Colab. El cuaderno prepara las ventanas y ejecuta Train004.
+3. Descargá el JSON de Colab y ejecutá `docker compose exec -T api python -m rsna_service.importar_informe < informe.json`. Airflow publica los 12 puntajes en el siguiente ciclo disponible. Cuando el estado sea `completed`, podés descargar JSON y CSV.
+
+Para detener la demo y conservar los datos, ejecutá `docker compose stop` en esa terminal. [Decisión sobre Airflow](docs/adr/005-orquestacion-con-airflow.md).
+
 ### Levantar una versión probada
 
 En la ejecución de GitHub Actions descargá el artefacto `artia-local-…` y descomprimí el ZIP. Desde esa carpeta verificá la suma y extraé el paquete.

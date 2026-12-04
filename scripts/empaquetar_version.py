@@ -50,7 +50,9 @@ def package(repo: Path, destination: Path):
         release.mkdir()
         archive = release / "artia-local.tar.gz"
         subprocess.run([
-            "git", "--literal-pathspecs", "archive", "--format=tar.gz", "--prefix=artia/",
+            # Sin conversión a CRLF: el paquete tiene los mismos bytes en Windows que en Linux o en Mac.
+            "git", "-c", "core.autocrlf=false", "-c", "core.eol=lf",
+            "--literal-pathspecs", "archive", "--format=tar.gz", "--prefix=artia/",
             "-o", str(archive), revision, "--", *paths,
         ], cwd=repo, check=True)
         commit = release / "COMMIT"

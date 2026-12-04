@@ -256,13 +256,20 @@ element("copy-id").addEventListener("click", async () => {
   }
 });
 element("retry").addEventListener("click", async () => {
-  if (!activeId) return;
+  const studyId = activeId;
+  if (!studyId) return;
   element("retry").disabled = true;
   try {
-    await api("/api/studies/" + activeId + "/retry", {method: "POST"});
-    openStudy(activeId);
+    await api("/api/studies/" + studyId + "/retry", {method: "POST"});
+    if (activeId === studyId) {
+      openStudy(studyId);
+    } else {
+      refresh();
+    }
   } catch (error) {
-    message("job-status", error.message, true);
+    if (activeId === studyId) {
+      message("job-status", error.message, true);
+    }
   } finally {
     element("retry").disabled = false;
   }

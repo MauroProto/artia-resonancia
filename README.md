@@ -66,6 +66,13 @@ docker compose up -d --build --wait
 
 El archivo `COMMIT` identifica la versión. Cada PR genera un paquete de prueba y cada integración en `main` genera uno de la rama principal. [Decisión sobre la entrega local](docs/adr/003-entrega-local.md).
 
+Los artefactos de Actions vencen a los siete días. Para conservar una versión, por ejemplo la de la entrega, etiquetá su commit de `main` y subí la etiqueta. El flujo `release.yml` comprueba que el commit esté en `main`, arma el mismo paquete y lo publica en **Releases** junto con `COMMIT` y `SHA256SUMS`. Para levantarlo se usan los mismos pasos de arriba.
+
+```sh
+git tag -a v1.0.0 -m "Entrega final del TP" <commit-de-main>
+git push origin v1.0.0
+```
+
 ## Probar una carga
 
 Si tenés un estudio RSNA local, podés armar el ZIP desde su carpeta. El catálogo es opcional. Cuando lo incluís, el ZIP conserva las series de ese estudio en el orden del catálogo. Con los mismos cortes, catálogo y versión del compresor se obtiene el mismo ZIP aunque cambien las fechas de los archivos.

@@ -87,6 +87,9 @@ git archive --prefix=artia/ -o .runtime/artia-local.tar.gz HEAD -- \
 
 Abrí el [cuaderno de Train004](notebooks/Train004_en_Colab.ipynb) en un entorno alojado en Google Colab. Usá el paquete de esta versión, el ZIP autorizado que cargaste en Artia, su UUID y el `best.pt` de Germán. El cuaderno comprueba el modelo antes de instalar dependencias y descarga `informe.json` cuando termina. La ejecución usa la GPU asignada por Colab si está disponible.
 
+
+El cuaderno reconoce `estudio-demo.zip` o `estudio.zip` y el checkpoint de Drive o `best.pt`. Si hay varios archivos o usás otro nombre, indicá sus rutas en la primera celda. Para repetir el caso de referencia, pegá el valor de `raw_sha256` del JSON de referencia en `sha256_esperado`. Se verifica el ZIP antes de instalar las dependencias y de ejecutar el modelo.
+
 El informe identifica el estudio, los pesos y la preparación. Contiene un puntaje finito entre 0 y 1 por cada uno de los 12 hallazgos. La arquitectura y las etiquetas provienen de la [implementación de Germán](https://github.com/Gerx07/mia203-rsna-pipeline/tree/1710993496375a52e31231f30c4d0b704a9ad0b2/rsna_service). Para demostrar resultados entrenados hace falta una corrida con ese checkpoint.
 
 ### Reproducción en una estación de corrección

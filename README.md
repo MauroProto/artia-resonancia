@@ -173,6 +173,21 @@ Germán registró el tamaño y la huella del modelo en el [manifiesto](rsna_serv
 python3 -m rsna_service.verificar_modelo /ruta/best.pt
 ```
 
+## Recrear el estudio de referencia
+
+El informe de referencia de Train004 corresponde a `estudio-demo.zip`, con 144 cortes DICOM de 5 series. Cada integrante debe obtener los datos con su propia cuenta y las autorizaciones de la competencia y de RSNA. El repositorio contiene la receta de reconstrucción y sus huellas. [Reglas de Kaggle](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/rules) · [Acuerdo de RSNA MIRA](https://www.rsna.org/mira-license).
+
+Con `train_series.csv` y la carpeta del estudio obtenidos de la competencia, ejecutá desde la raíz del repo:
+
+```sh
+python3.11 -m scripts.recrear_estudio_demo localizar /ruta/rsna/train_series.csv
+python3.11 -m scripts.recrear_estudio_demo reconstruir /ruta/rsna .runtime/estudio-demo.zip
+```
+
+El primer comando devuelve la ruta relativa del estudio dentro de la competencia, bajo `train_series/`. El segundo usa esa carpeta y el catálogo, verifica la cantidad de cortes y series y sólo guarda el ZIP si coincide con el SHA-256 original. En un Notebook privado de Kaggle con acceso autorizado, podés agregar la competencia como **Input** y usar la raíz montada. Así la reconstrucción lee sólo el catálogo y el estudio de referencia. [Cómo agregar datos en Kaggle](https://www.kaggle.com/docs/notebooks#Adding-Data-Sources).
+
+La reconstrucción se verificó con Python 3.11 y zlib 1.2.13. La huella esperada es `d6a7cb369887913924e2158df431f5ae12e9d87e66d2812e96d6fba81a7d756d`. Con el ZIP verificado, las personas con permiso para usar esos insumos en Colab pueden seguir el [recorrido con el cuaderno de Train004](#ejecutar-el-modelo-en-colab). El UUID se toma de la carga en la instancia propia de Artia. Para comparar contra el informe de referencia se usan las huellas del ZIP y del checkpoint.
+
 ## Correr las pruebas
 
 Las pruebas envían ZIP generados y resonancias sintéticas para comprobar la recepción, la validación y los rechazos por HTTP. Usan su propia base y sus propios volúmenes en el puerto 8088. Con Python 3.11 y Docker Compose, ejecutá estos comandos desde el repositorio.

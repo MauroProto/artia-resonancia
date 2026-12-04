@@ -12,15 +12,16 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 CATALOG_COLUMNS = ("StudyInstanceUID", "SeriesInstanceUID", "Anatomical_Plane", "Fluid_Sensitive")
 
 
-def study_catalog(path, study_id, series_ids):
+def study_catalog(path, study_id, series_ids, *, original_layout=False):
     buffer = io.StringIO(newline="")
-    writer = csv.DictWriter(buffer, fieldnames=CATALOG_COLUMNS, lineterminator="\n")
-    writer.writeheader()
     found = set()
     with path.open(encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source)
         if not set(CATALOG_COLUMNS).issubset(reader.fieldnames or ()):
             raise ValueError("Al catálogo le faltan columnas de RSNA")
+        columns = reader.fieldnames if original_layout else CATALOG_COLUMNS
+        writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\r\n" if original_layout else "\n")
+        writer.writeheader()
         for row in reader:
             series_id = row["SeriesInstanceUID"]
             if row["StudyInstanceUID"] != study_id or series_id not in series_ids:
@@ -28,25 +29,29 @@ def study_catalog(path, study_id, series_ids):
             if series_id in found:
                 raise ValueError("El catálogo repite una serie del estudio")
             found.add(series_id)
-            writer.writerow({key: row[key] for key in CATALOG_COLUMNS})
+            writer.writerow({key: row[key] for key in columns})
     if found != series_ids:
         raise ValueError("El catálogo no incluye todas las series del estudio")
     return buffer.getvalue().encode("utf-8")
 
 
-def member(name):
+def member(name, *, timestamp=(1980, 1, 1, 0, 0, 0), mode=0o100600):
     # Las fechas y permisos de la computadora no forman parte del estudio.
-    entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    entry = ZipInfo(name, date_time=timestamp)
     entry.create_system = 3
-    entry.external_attr = 0o100600 << 16
+    entry.external_attr = mode << 16
     entry.compress_type = ZIP_DEFLATED
     return entry
 
 
+def study_files(study):
+    return sorted(path for path in study.rglob("*")
+                  if path.suffix.lower() in (".dcm", ".dicom") and path.is_file() and not path.is_symlink())
+
+
 def package_study(study: Path, output: Path, catalog: Path | None = None):
     study = study.resolve()
-    files = sorted(path for path in study.rglob("*")
-                   if path.suffix.lower() in (".dcm", ".dicom") and path.is_file() and not path.is_symlink())
+    files = study_files(study)
     if not files:
         raise ValueError("El directorio no contiene archivos DICOM")
     if output.exists():

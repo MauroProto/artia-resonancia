@@ -8,11 +8,13 @@ from tempfile import TemporaryDirectory
 
 PROJECT_FILES = {
     ".dockerignore", ".gitignore", "Dockerfile", "README.md", "compose.yaml", "pyproject.toml",
+    "compose.analitica.yaml", "analytics/Dockerfile", "analytics/.dockerignore", "analytics/requirements.txt",
     "docs/prd.md", "docs/srd.md", "docs/demo.md", "rsna_service/model_manifest.json",
     "notebooks/Train004_en_Colab.ipynb", "compose.airflow.yaml", "dags/rsna_study.py",
 }
 SOURCE_TYPES = {
     "requirements": {".txt"},
+    "analytics": {".sql", ".yml"},
     "rsna_service": {".py", ".js", ".html", ".css"},
     "scripts": {".py", ".sh"},
     "sql": {".sql", ".sh"},

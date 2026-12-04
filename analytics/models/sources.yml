@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: operacion
+    schema: app
+    tables:
+      - name: studies
+      - name: study_events
+      - name: reports
+      - name: predictions
+      - name: findings
+
+models:
+  - name: fact_estudios
+    columns:
+      - name: estudio_id
+        data_tests: [not_null, unique]
+      - name: estado
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [queued, validated, rejected, failed, completed]
+  - name: dim_hallazgos
+    columns:
+      - name: hallazgo
+        data_tests: [not_null, unique]
+  - name: fact_puntajes
+    columns:
+      - name: estudio_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('fact_estudios')", field: estudio_id}
+      - name: hallazgo
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_hallazgos')", field: hallazgo}
+      - name: puntaje
+        data_tests: [not_null]
+  - name: actividad_diaria
+    columns:
+      - name: dia_utc
+        data_tests: [not_null, unique]

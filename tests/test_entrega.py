@@ -1,7 +1,8 @@
 import subprocess
 import tarfile
+from pathlib import Path
 
-from scripts.empaquetar_version import package
+from scripts.empaquetar_version import included, package
 
 
 def test_entrega_usa_los_archivos_del_commit(tmp_path):
@@ -32,3 +33,13 @@ def test_entrega_usa_los_archivos_del_commit(tmp_path):
         assert archive.pax_headers["comment"] == (first / "COMMIT").read_text().strip()
         assert {m.name for m in archive if m.isfile()} == {f"artia/{p}" for p in public}
         assert archive.extractfile("artia/README.md").read() == b"contenido de prueba\n"
+
+
+def test_entrega_incluye_configuracion_y_modelos_de_dbt():
+    for archivo in (
+        "compose.analitica.yaml", "analytics/Dockerfile", "analytics/.dockerignore",
+        "analytics/dbt_project.yml", "analytics/profiles.yml", "analytics/requirements.txt",
+        "analytics/models/actividad_diaria.sql", "analytics/tests/integridad_publicacion.sql", "sql/analitica.sql",
+    ):
+        assert included(Path(archivo))
+    assert not included(Path("analytics/.env"))

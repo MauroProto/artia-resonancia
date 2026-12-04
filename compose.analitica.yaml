@@ -1,0 +1,26 @@
+services:
+  preparar-analitica:
+    image: postgres:16-alpine
+    command:
+      - /bin/sh
+      - -ec
+      - psql -X -v ON_ERROR_STOP=1 -v clave="$$ARTIA_DBT_PASSWORD" -f /schema/analitica.sql
+    environment:
+      PGHOST: db
+      PGDATABASE: rsna
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Ejecutá python3 scripts/configure.py}
+      ARTIA_DBT_PASSWORD: ${ARTIA_DBT_PASSWORD:?Exportá ARTIA_DBT_PASSWORD para ejecutar dbt}
+    volumes:
+      - ./sql/analitica.sql:/schema/analitica.sql:ro
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+
+  analitica:
+    build: ./analytics
+    environment:
+      DBT_ENV_SECRET_PASSWORD: ${ARTIA_DBT_PASSWORD:?Exportá ARTIA_DBT_PASSWORD para ejecutar dbt}
+    depends_on:
+      preparar-analitica:
+        condition: service_completed_successfully

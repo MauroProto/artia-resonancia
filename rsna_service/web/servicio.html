@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cómo usar el servicio de resonancias de rodilla y leer sus puntajes.">
+  <title>Sobre el servicio · Artia Resonancia</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">+</span> Artia Resonancia</a>
+      <nav aria-label="Navegación">
+        <a href="/#historial">Estudios</a>
+        <a href="/servicio.html" aria-current="page">Sobre el servicio</a>
+        <a href="/docs">API <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="heading">
+      <span class="context">Simulación académica · MIA203</span>
+      <h1>Sobre el servicio</h1>
+      <p>Procesá una resonancia de rodilla y obtené un informe con los puntajes del modelo.</p>
+    </div>
+
+    <article class="card service-overview">
+      <h2>Para qué sirve</h2>
+      <p>Un profesional de la salud puede contrastar los puntajes del modelo con su propia lectura de las imágenes en una revisión retrospectiva.</p>
+      <h2>Cómo se usa</h2>
+      <p>Cargá un ZIP con los archivos de imagen de un estudio (DICOM) y seguí su estado. Después de validar los archivos, el operador ejecuta el modelo en el cuaderno de Colab e importa el informe a Artia. Podés consultar el resultado en pantalla, volver a abrirlo desde el historial o descargarlo en CSV o JSON.</p>
+      <h2>Cómo leer el informe</h2>
+      <p>El modelo da un puntaje de 0 a 1 para cada uno de 12 hallazgos. Por ejemplo, vas a ver puntajes para el menisco medial, el derrame articular y la fractura. Un valor más alto indica mayor señal del modelo para ese hallazgo.</p>
+      <a href="/" class="primary">Cargar un estudio</a>
+    </article>
+  </main>
+
+  <footer class="shell footer">Proyecto integrador · Ingeniería de Software y Datos</footer>
+</body>
+</html>

@@ -51,6 +51,18 @@ def test_recepcion_y_reenvio(client, archive):
     assert study["id"] in {row["id"] for row in client.get("/api/studies").json()}
 
 
+def test_interfaz_empaquetada(client):
+    portada = client.get("/")
+    assert portada.status_code == 200
+    assert 'href="/servicio.html"' in portada.text
+    assert 'id="file"' in portada.text
+    assert client.get("/servicio.html").status_code == 200
+    for path in ("/app.js", "/style.css"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.content
+
+
 def test_reenvios_simultaneos(client, archive):
     def send(_):
         return client.post("/api/studies", headers=ZIP_HEADERS, content=archive)

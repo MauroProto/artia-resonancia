@@ -31,7 +31,7 @@ docker compose up -d --build --wait
 curl -fsS http://127.0.0.1:8086/api/health
 ```
 
-La respuesta esperada es `{"status":"ready"}`. El primer comando genera las claves de PostgreSQL en `.env` y conserva las existentes en los siguientes arranques. La API escucha en el puerto local 8086. [Abrir la API interactiva](http://127.0.0.1:8086/docs).
+La respuesta esperada es `{"status":"ready"}`. El primer comando genera las claves de PostgreSQL en `.env` y conserva las existentes en los siguientes arranques. La API escucha en el puerto local 8086. [Abrir Artia](http://127.0.0.1:8086/) · [API interactiva](http://127.0.0.1:8086/docs).
 
 ### Usar Airflow con Colab
 
@@ -80,6 +80,8 @@ Si tenés un estudio RSNA local, podés armar el ZIP desde su carpeta. El catál
 ```sh
 python3 scripts/package_study.py /ruta/train_series/UID .runtime/estudio.zip --catalog /ruta/train_series.csv
 ```
+
+Desde la web podés arrastrar el ZIP, copiar el UUID, ver la calidad y seguir los eventos. Cuando se publique el informe, la misma pantalla muestra los 12 puntajes y las descargas en CSV y JSON. [Sobre el servicio](http://127.0.0.1:8086/servicio.html).
 
 En la API interactiva, abrí `POST /api/studies`, elegí **Try it out**, seleccioná un ZIP y ejecutá la carga. Si preferís la terminal, reemplazá la ruta del ejemplo por la de tu archivo.
 

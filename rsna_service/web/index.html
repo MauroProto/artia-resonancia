@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulación MIA203 de procesamiento de resonancias de rodilla.">
+  <title>Artia Resonancia</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">+</span> Artia Resonancia</a>
+      <nav aria-label="Navegación">
+        <a href="#historial">Estudios</a>
+        <a href="/servicio.html">Sobre el servicio</a>
+        <a href="/docs">API <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="heading">
+      <span class="context">Simulación académica · MIA203</span>
+      <h1>Procesar una resonancia</h1>
+      <p>Cargá un estudio de rodilla, seguí su validación y consultá el informe para contrastarlo con tu lectura de las imágenes.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="card" aria-labelledby="upload-title">
+        <h2 id="upload-title">Cargar estudio</h2>
+        <p class="hint">Un archivo ZIP con los DICOM de un solo estudio.</p>
+        <div class="drop" id="drop">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <p>Arrastrá el archivo aquí</p>
+          <button type="button" class="secondary" id="choose">Seleccionar ZIP</button>
+          <input type="file" id="file" accept=".zip,application/zip" hidden>
+          <small>ZIP · Hasta 800 MiB</small>
+        </div>
+        <div class="file-summary" id="file-summary" hidden>
+          <span id="file-name"></span><small id="file-size"></small>
+        </div>
+        <div class="upload-actions">
+          <button type="button" class="primary" id="submit" disabled>Procesar estudio</button>
+          <p id="upload-status" role="status" class="message"></p>
+        </div>
+      </section>
+
+      <section class="card tracking" aria-labelledby="tracking-title">
+        <div class="card-top">
+          <h2 id="tracking-title">Procesamiento</h2>
+          <span id="state" class="status waiting">Sin estudio</span>
+        </div>
+        <p class="hint" id="tracking-id">El seguimiento aparece cuando cargás un ZIP.</p>
+        <button type="button" class="refresh" id="copy-id" hidden>Copiar UUID</button>
+        <ol class="timeline" id="timeline" aria-label="Etapas del procesamiento">
+          <li><span class="marker"></span><div><strong>Recepción</strong><small>Archivo guardado y registrado</small></div></li>
+          <li><span class="marker"></span><div><strong>Validación DICOM</strong><small>Control de los cortes y las series</small></div></li>
+          <li><span class="marker"></span><div><strong>Publicación</strong><small>Puntajes disponibles para consultar</small></div></li>
+        </ol>
+        <p id="job-status" role="status" class="message"></p>
+        <dl id="quality" class="quality" hidden></dl>
+        <details id="events" class="events" hidden>
+          <summary>Historial de procesamiento</summary>
+          <ol id="event-list"></ol>
+        </details>
+        <button type="button" class="secondary" id="retry" hidden>Reintentar procesamiento</button>
+      </section>
+    </div>
+
+    <section id="result" class="card results" aria-labelledby="result-title" hidden>
+      <div class="card-top result-top">
+        <div><h2 id="result-title">Puntajes del modelo</h2><p class="hint">Un valor más alto indica mayor señal del modelo para ese hallazgo.</p></div>
+        <div class="exports">
+          <a id="csv" class="secondary">Descargar CSV</a>
+          <a id="json" class="secondary">Descargar JSON</a>
+        </div>
+      </div>
+      <dl class="result-meta" id="result-meta"></dl>
+      <ul class="scores" id="scores" aria-label="Puntajes por hallazgo"></ul>
+    </section>
+
+    <section class="card history" id="historial" aria-labelledby="history-title">
+      <div class="card-top"><h2 id="history-title">Estudios recientes</h2><button class="refresh" id="refresh" type="button">Actualizar</button></div>
+      <p class="hint" id="history-empty">Todavía no hay estudios registrados.</p>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+  </main>
+
+  <footer class="shell footer">Proyecto integrador · Ingeniería de Software y Datos</footer>
+</body>
+</html>

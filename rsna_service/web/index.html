@@ -3,92 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Simulación MIA203 de procesamiento de resonancias de rodilla.">
+  <meta name="description" content="Cargá, validá y consultá estudios de resonancia de rodilla con Artia.">
+  <meta name="theme-color" content="#ffffff">
   <title>Artia Resonancia</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/style.css?v=4">
+  <script src="/app.js?v=3" type="module"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">+</span> Artia Resonancia</a>
-      <nav aria-label="Navegación">
-        <a href="#historial">Estudios</a>
-        <a href="/servicio.html">Sobre el servicio</a>
-        <a href="/docs">API <span aria-hidden="true">↗</span></a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="shell">
-    <div class="heading">
-      <span class="context">Simulación académica · MIA203</span>
-      <h1>Procesar una resonancia</h1>
-      <p>Cargá un estudio de rodilla, seguí su validación y consultá el informe para contrastarlo con tu lectura de las imágenes.</p>
+  <main class="shell main" id="principal">
+    <div class="page-heading">
+      <h1>Resonancias de rodilla</h1>
+      <p>Cargá las imágenes de una resonancia y descargá los 12 puntajes de Train004.</p>
     </div>
 
     <div class="workspace">
-      <section class="card" aria-labelledby="upload-title">
+      <section class="panel upload-panel" aria-labelledby="upload-title">
         <h2 id="upload-title">Cargar estudio</h2>
-        <p class="hint">Un archivo ZIP con los DICOM de un solo estudio.</p>
-        <div class="drop" id="drop">
-          <span class="upload-icon" aria-hidden="true">↑</span>
-          <p>Arrastrá el archivo aquí</p>
-          <button type="button" class="secondary" id="choose">Seleccionar ZIP</button>
-          <input type="file" id="file" accept=".zip,application/zip" hidden>
-          <small>ZIP · Hasta 800 MiB</small>
+        <p class="support" id="upload-help">Usá un ZIP con los cortes DICOM de una sola resonancia pública o anonimizada.</p>
+        <div class="dropzone" id="drop">
+          <div class="drop-start" id="drop-start">
+            <button class="button primary" id="choose" type="button" aria-describedby="upload-help file-limit">Seleccionar ZIP</button>
+            <span class="drop-hint" id="drop-hint">o arrastralo acá</span>
+          </div>
+          <input id="file" type="file" accept=".zip,application/zip" aria-label="Archivo ZIP del estudio" hidden>
+          <div class="file-ready" id="file-ready" hidden>
+            <div class="file-details"><strong id="file-name"></strong><span id="file-size"></span></div>
+            <div class="file-actions">
+              <button class="button primary" id="submit" type="button">Procesar estudio</button>
+              <button class="button text-button" id="remove" type="button">Quitar selección</button>
+            </div>
+          </div>
         </div>
-        <div class="file-summary" id="file-summary" hidden>
-          <span id="file-name"></span><small id="file-size"></small>
-        </div>
-        <div class="upload-actions">
-          <button type="button" class="primary" id="submit" disabled>Procesar estudio</button>
-          <p id="upload-status" role="status" class="message"></p>
+        <div class="upload-meta">
+          <span id="file-limit">Formato ZIP</span>
+          <p id="upload-status" class="message" role="status" aria-atomic="true"></p>
         </div>
       </section>
 
-      <section class="card tracking" aria-labelledby="tracking-title">
-        <div class="card-top">
-          <h2 id="tracking-title">Procesamiento</h2>
-          <span id="state" class="status waiting">Sin estudio</span>
+      <section class="panel sample" aria-labelledby="sample-title">
+        <figure class="sample-image">
+          <img src="/estudio-tcia.webp" width="224" height="224" alt="Corte axial de una rodilla del estudio público de TCIA">
+        </figure>
+        <div class="sample-content">
+          <h2 id="sample-title">Resonancia de ejemplo</h2>
+          <p class="support">Estudio público de TCIA · 50 cortes de rodilla</p>
+          <div class="sample-actions">
+            <button class="button secondary" id="demo" type="button" hidden>Probar estudio real</button>
+            <a class="button text-button" id="sample-download" href="https://artia-resonancia.vercel.app/ejemplo.zip" download>Descargar ZIP</a>
+          </div>
         </div>
-        <p class="hint" id="tracking-id">El seguimiento aparece cuando cargás un ZIP.</p>
-        <button type="button" class="refresh" id="copy-id" hidden>Copiar UUID</button>
-        <ol class="timeline" id="timeline" aria-label="Etapas del procesamiento">
-          <li><span class="marker"></span><div><strong>Recepción</strong><small>Archivo guardado y registrado</small></div></li>
-          <li><span class="marker"></span><div><strong>Validación DICOM</strong><small>Control de los cortes y las series</small></div></li>
-          <li><span class="marker"></span><div><strong>Publicación</strong><small>Puntajes disponibles para consultar</small></div></li>
-        </ol>
-        <p id="job-status" role="status" class="message"></p>
-        <dl id="quality" class="quality" hidden></dl>
-        <details id="events" class="events" hidden>
-          <summary>Historial de procesamiento</summary>
-          <ol id="event-list"></ol>
-        </details>
-        <button type="button" class="secondary" id="retry" hidden>Reintentar procesamiento</button>
       </section>
     </div>
 
-    <section id="result" class="card results" aria-labelledby="result-title" hidden>
-      <div class="card-top result-top">
-        <div><h2 id="result-title">Puntajes del modelo</h2><p class="hint">Un valor más alto indica mayor señal del modelo para ese hallazgo.</p></div>
-        <div class="exports">
-          <a id="csv" class="secondary">Descargar CSV</a>
-          <a id="json" class="secondary">Descargar JSON</a>
+    <section class="panel study" id="estudio" aria-labelledby="study-title" hidden>
+      <div class="section-head">
+        <div>
+          <h2 id="study-title" tabindex="-1">Detalle del estudio</h2>
+          <p id="study-id" class="study-id"></p>
+        </div>
+        <div class="study-actions">
+          <span class="status" id="stage"></span>
+          <button type="button" class="button secondary" id="copy" hidden>Copiar UUID</button>
+          <button type="button" class="button secondary" id="retry" hidden>Reintentar</button>
         </div>
       </div>
-      <dl class="result-meta" id="result-meta"></dl>
-      <ul class="scores" id="scores" aria-label="Puntajes por hallazgo"></ul>
+      <p id="study-status" class="message study-message" role="status" aria-atomic="true"></p>
+      <p id="copy-status" class="message" role="status" aria-atomic="true"></p>
+      <p class="support" id="operator" hidden>Copiá el UUID y ejecutá Train004 con este ZIP. El informe aparece acá después de importarlo. <a href="/servicio.html#local">Ver pasos locales</a></p>
+      <dl id="quality" class="quality" hidden></dl>
+
+      <section id="result" aria-labelledby="result-title" hidden>
+        <div class="section-head result-head">
+          <div><h3 id="result-title">Puntajes del modelo</h3><p class="support" id="model-description"></p></div>
+          <div class="exports" role="group" aria-label="Descargar informe">
+            <a id="csv" class="button primary" download>Descargar CSV</a>
+            <a id="json" class="button secondary" download>Descargar JSON</a>
+          </div>
+        </div>
+        <table class="scores" aria-labelledby="result-title">
+          <thead><tr><th scope="col">Hallazgo</th><th scope="col">Puntaje <span>(0–1)</span></th></tr></thead>
+          <tbody id="scores"></tbody>
+        </table>
+      </section>
+
+      <details class="disclosure trace" id="trace" hidden>
+        <summary>Historial y datos del estudio</summary>
+        <div class="trace-body">
+          <div class="trace-id"><span>UUID del estudio</span><code id="uuid-copy-target"></code></div>
+          <ol id="events" class="events"></ol>
+          <dl id="provenance" class="provenance" hidden></dl>
+        </div>
+      </details>
     </section>
 
-    <section class="card history" id="historial" aria-labelledby="history-title">
-      <div class="card-top"><h2 id="history-title">Estudios recientes</h2><button class="refresh" id="refresh" type="button">Actualizar</button></div>
-      <p class="hint" id="history-empty">Todavía no hay estudios registrados.</p>
-      <ul id="history-list" class="history-list"></ul>
+    <section id="historial" class="history" aria-labelledby="history-title">
+      <div class="section-head">
+        <h2 id="history-title">Estudios recientes</h2>
+        <button class="button text-button" id="refresh" type="button">Actualizar</button>
+      </div>
+      <p id="history-message" class="history-message support" role="status" aria-atomic="true">Consultando estudios…</p>
+      <ul id="history-list" class="history-list" hidden></ul>
+      <div class="history-tools">
+        <details class="disclosure" id="lookup">
+          <summary>Buscar por UUID</summary>
+          <form id="lookup-form" class="lookup-form" action="/#estudio">
+            <label for="lookup-id">UUID del estudio</label>
+            <div class="lookup-row">
+              <input id="lookup-id" name="estudio" type="text" required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Pegá el UUID">
+              <button type="submit" class="button secondary">Abrir estudio</button>
+            </div>
+          </form>
+        </details>
+        <details class="disclosure" id="activity">
+          <summary>Actividad diaria <span>(UTC)</span></summary>
+          <p id="activity-status" class="support" role="status" aria-atomic="true"></p>
+          <dl id="activity-results" class="activity-results"></dl>
+        </details>
+      </div>
     </section>
   </main>
 
-  <footer class="shell footer">Proyecto integrador · Ingeniería de Software y Datos</footer>
+  <footer class="shell site-footer">
+    <nav aria-label="Enlaces">
+      <a href="/servicio.html">Guía de uso</a>
+      <a href="/docs">Documentación de la API</a>
+    </nav>
+    <span>Artia Resonancia · Trabajo integrador MIA203</span>
+  </footer>
 </body>
 </html>

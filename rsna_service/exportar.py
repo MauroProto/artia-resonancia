@@ -11,6 +11,15 @@ from fastapi.responses import JSONResponse, Response
 from .informes_db import consultar
 
 
+def csv_data(study_id, informe):
+    columnas = informe["predictions"]
+    texto = io.StringIO(newline="")
+    writer = csv.writer(texto)
+    writer.writerow(["study_id", *(r["code"] for r in columnas)])
+    writer.writerow([str(study_id), *(r["score"] for r in columnas)])
+    return texto.getvalue()
+
+
 def rutas_informes(store):
     router = APIRouter()
 
@@ -32,12 +41,7 @@ def rutas_informes(store):
                 response_class=Response, responses={200: {"content": {"text/csv": {}}}})
     def csv_report(study_id: UUID):
         informe = obtener(study_id)
-        columnas = informe["predictions"]
-        texto = io.StringIO(newline="")
-        writer = csv.writer(texto)
-        writer.writerow(["study_id", *(r["code"] for r in columnas)])
-        writer.writerow([str(study_id), *(r["score"] for r in columnas)])
-        return Response(texto.getvalue(), media_type="text/csv", headers={
+        return Response(csv_data(study_id, informe), media_type="text/csv", headers={
             "Content-Disposition": f'attachment; filename="artia-{study_id}.csv"',
         })
 

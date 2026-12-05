@@ -3,41 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Cómo usar el servicio de resonancias de rodilla y leer sus puntajes.">
-  <title>Sobre el servicio · Artia Resonancia</title>
+  <meta name="description" content="Cómo ejecutar y verificar una resonancia en Artia.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Guía de uso · Artia Resonancia</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=4">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">+</span> Artia Resonancia</a>
-      <nav aria-label="Navegación">
-        <a href="/#historial">Estudios</a>
-        <a href="/servicio.html" aria-current="page">Sobre el servicio</a>
-        <a href="/docs">API <span aria-hidden="true">↗</span></a>
-      </nav>
+  <main class="shell main guide" id="principal">
+    <div class="page-heading">
+      <h1>Guía de uso</h1>
+      <p>Cómo cargar un estudio y recuperar el informe de Train004.</p>
     </div>
-  </header>
-
-  <main class="shell">
-    <div class="heading">
-      <span class="context">Simulación académica · MIA203</span>
-      <h1>Sobre el servicio</h1>
-      <p>Procesá una resonancia de rodilla y obtené un informe con los puntajes del modelo.</p>
-    </div>
-
-    <article class="card service-overview">
-      <h2>Para qué sirve</h2>
-      <p>Un profesional de la salud puede contrastar los puntajes del modelo con su propia lectura de las imágenes en una revisión retrospectiva.</p>
-      <h2>Cómo se usa</h2>
-      <p>Cargá un ZIP con los archivos de imagen de un estudio (DICOM) y seguí su estado. Después de validar los archivos, el operador ejecuta el modelo en el cuaderno de Colab e importa el informe a Artia. Podés consultar el resultado en pantalla, volver a abrirlo desde el historial o descargarlo en CSV o JSON.</p>
-      <h2>Cómo leer el informe</h2>
-      <p>El modelo da un puntaje de 0 a 1 para cada uno de 12 hallazgos. Por ejemplo, vas a ver puntajes para el menisco medial, el derrame articular y la fractura. Un valor más alto indica mayor señal del modelo para ese hallazgo.</p>
-      <a href="/" class="primary">Cargar un estudio</a>
-    </article>
+    <section aria-labelledby="flujo-title">
+      <h2 id="flujo-title">De la carga al informe</h2>
+      <ol class="guide-steps">
+        <li>En la web, seleccioná los archivos DICOM de un mismo estudio público o anonimizado. También podés subirlos en un ZIP. El ZIP agrupa los cortes y conserva sus datos de orientación y posición.</li>
+        <li>El detalle muestra si la carga se aceptó y cuántos cortes, series y planos contiene. Si se rechazó, vas a ver el motivo.</li>
+        <li>Cuando esté listo el informe, descargá el JSON con la procedencia o el CSV con los 12 puntajes. Abrí <strong>Historial y datos del estudio</strong> para copiar el UUID y consultar los eventos y las huellas.</li>
+      </ol>
+    </section>
+    <section id="ejemplo" aria-labelledby="ejemplo-title">
+      <h2 id="ejemplo-title">Estudio de ejemplo</h2>
+      <p>La muestra tiene 50 cortes axiales en dos series. Usa imágenes de la colección <cite>Soft-tissue-Sarcoma</cite> de The Cancer Imaging Archive. <a href="https://doi.org/10.7937/K9/TCIA.2015.7GO2GSKS">Vallières y colaboradores, 2015</a> · <a href="https://creativecommons.org/licenses/by/3.0/">Licencia CC BY 3.0</a></p>
+      <p><strong>Probar estudio real</strong> valida la muestra y calcula sus puntajes. También podés descargar ese mismo ZIP y arrastrarlo al formulario de carga. <a href="https://artia-resonancia.vercel.app/ejemplo.zip" download>Descargar el estudio público</a></p>
+    </section>
+    <section id="local" aria-labelledby="local-title">
+      <h2 id="local-title">Ejecución local</h2>
+      <p>Compose levanta la interfaz, la API, el procesador DICOM y PostgreSQL. Después de validar, ejecutá el modelo con el mismo ZIP y UUID en CPU local o Colab. Importá el informe para publicarlo y volver a consultar el estudio.</p>
+      <p><a href="https://github.com/MauroProto/artia-resonancia">Abrir el repositorio con las instrucciones de arranque</a></p>
+    </section>
+    <section aria-labelledby="alcance-title">
+      <h2 id="alcance-title">Alcance académico</h2>
+      <p>La muestra permite comprobar la reproducción del cálculo y el flujo del sistema. Los valores son puntajes del modelo de 0 a 1. La evaluación de precisión clínica requiere etiquetas de referencia.</p>
+    </section>
+    <a class="button primary guide-back" href="/">Volver a estudios</a>
   </main>
 
-  <footer class="shell footer">Proyecto integrador · Ingeniería de Software y Datos</footer>
+  <footer class="shell site-footer">
+    <nav aria-label="Enlaces">
+      <a href="/#historial">Estudios recientes</a>
+      <a href="/servicio.html" aria-current="page">Guía de uso</a>
+      <a href="/docs">Documentación de la API</a>
+    </nav>
+    <span>Artia Resonancia · Trabajo integrador MIA203</span>
+  </footer>
 </body>
 </html>
